@@ -1,0 +1,40 @@
+name: ADF CI
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/Adf.Api/Adf.Api.csproj -c Release
+      - run: dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
+      - name: Offline API smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADF_LAB_MODE=true
+          export ADF_ANALYST_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+          export ADF_REVIEWER_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+          export ADF_JOURNAL="$RUNNER_TEMP/adf-smoke.jsonl"
+          dotnet run --no-build -c Release --project src/Adf.Api/Adf.Api.csproj > "$RUNNER_TEMP/adf-api.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/health/read; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/health/read
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/cases)" = "401"
+          python3 fixtures/demo.py > "$RUNNER_TEMP/adf-smoke-result.json"
+          echo "Offline API demo verified"
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - run: opa test policies -v

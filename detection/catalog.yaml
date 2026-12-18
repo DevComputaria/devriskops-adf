@@ -1,0 +1,22 @@
+apiVersion: devriskops.io/v1alpha1
+kind: DetectionCatalog
+mode: lab-fixture
+rules:
+  - id: ATDF-001
+    kind: api_burst
+    threshold: 100
+    severity: medium
+  - id: ATDF-005
+    kind: identity_anomaly
+    severity: medium
+  - id: ATDF-011
+    kind: honeytoken_used
+    severity: high
+  - id: ATDF-017
+    kind: telemetry_gap
+    severity: medium
+  - id: ATDF-018
+    minimumDomains: 2
+    windowMinutes: 10
+    severity: high
+# Catalog describes the deterministic code, not a dynamic YAML rule loader.

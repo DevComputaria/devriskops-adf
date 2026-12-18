@@ -1,0 +1,17 @@
+apiVersion: devriskops.io/v1alpha1
+kind: ResponsePlaybook
+mode: simulate
+targetAllowlist: [lab-api]
+steps:
+  - observe
+  - investigate
+  - propose
+  - approve-by-distinct-reviewer
+  - evaluate-policy-again
+  - simulate
+  - verify-journal-record
+  - simulated-rollback
+limits:
+  ttlSeconds: {min: 5, max: 300}
+  liveMutation: false
+# Documentation manifest; execution is the explicit case API in v0.1.
