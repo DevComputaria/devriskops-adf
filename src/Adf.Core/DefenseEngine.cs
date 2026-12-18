@@ -195,7 +195,7 @@ public sealed class DefenseEngine(Journal journal, IInvestigator investigator, I
             catch(InvalidOperationException){/* stage changed under a concurrent reviewer */}
         }
     }
-    private static bool IsExternalError(Exception ex)=>ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException or KeyNotFoundException or IOException or FormatException;
+    private static bool IsExternalError(Exception ex)=>ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException or KeyNotFoundException or InvalidDataException or IOException or FormatException;
     public CaseSnapshot Verify(string id)
     {
         lock(_gate)

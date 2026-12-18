@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -29,7 +28,13 @@ public sealed class BoundedJsonClient(HttpClient http)
         budget.CancelAfter(TimeSpan.FromSeconds(3));
         using var request=new HttpRequestMessage(method,new Uri(endpoint.Base,path));
         if(!string.IsNullOrEmpty(endpoint.Secret))request.Headers.Authorization=new AuthenticationHeaderValue(authScheme,endpoint.Secret);
-        if(body is not null)request.Content=JsonContent.Create(body);
+        if(body is not null)
+        {
+            var payload=JsonSerializer.SerializeToUtf8Bytes(body,new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            if(payload.Length>8192)throw new InvalidDataException("Request too large.");
+            request.Content=new ByteArrayContent(payload);
+            request.Content.Headers.ContentType=new MediaTypeHeaderValue("application/json");
+        }
         using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,budget.Token);
         response.EnsureSuccessStatusCode();
         if(response.Content.Headers.ContentLength>MaxBytes)throw new InvalidDataException("Response too large.");
