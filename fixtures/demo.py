@@ -2,6 +2,7 @@
 import datetime
 import json
 import os
+import urllib.error
 import urllib.request
 import uuid
 
@@ -12,6 +13,16 @@ def post(path,payload,actor="analyst"):
     req=urllib.request.Request(BASE+path,data=body,headers={"Content-Type":"application/json","X-ADF-Token":TOKENS[actor]},method="POST")
     with urllib.request.urlopen(req,timeout=10) as r:
         return json.load(r)
+def verify_live(path):
+    """Repeat only independent readback when the server explicitly reports pending."""
+    try:
+        return post(path,{})
+    except urllib.error.HTTPError as exc:
+        if exc.code==409:
+            result=json.load(exc)
+            if result.get("reasonCode")=="VERIFICATION_PENDING":
+                return None
+        raise
 def main():
     nonce=uuid.uuid4().hex
     now=datetime.datetime.now(datetime.timezone.utc).isoformat()

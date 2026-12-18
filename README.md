@@ -26,6 +26,9 @@ The demo submits synthetic web and identity events, investigates, proposes a bou
 ```sh
 dotnet build src/Adf.Api/Adf.Api.csproj -c Release
 dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
+dotnet run --project tests/Adf.Phase2.Tests/Adf.Phase2.Tests.csproj -c Release
+dotnet run --project tests/Adf.HttpContract.Tests/Adf.HttpContract.Tests.csproj -c Release
+python3 tests/http_contract.py
 opa test policies -v
 ```
 
@@ -46,7 +49,7 @@ Tests are executable assertions (nonzero exit on failure), not a claim of an ext
 | GET /health/start, /health/live, /health/read | any | health |
 | GET /info, /diag | either | redacted metadata |
 
-The stage and decision fields are authoritative, even when HTTP status is 200. A policy denial is recorded in the journal. Simulation does not change external controls. Optional Kubernetes lab execution uses a separate endpoint and is disabled by default.
+**HTTP contract change (ADF-001, unreleased v0.2.1 work):** successful operations retain the original snapshot; policy-denied transitions return 403, invalid state/binding returns 409, invalid input returns 400, and distinguishable dependency failures return 503. Error responses provide `error`, `reasonCode`, `caseId`, server-generated `correlationId` and `stage` when available, without returning the evidence snapshot. Authorized GET of a denied case remains 200; use GET to inspect its persisted decision. Readback pending/drift returns 409 with `VERIFICATION_PENDING`; repeat only the independent readback, never an uncertain action. See [API contract](docs/API-HTTP-CONTRACT.md). Simulation does not change external controls; Kubernetes lab execution remains explicit opt-in and disabled by default.
 
 ## Seven planes
 
@@ -72,6 +75,8 @@ By default local policy is enforced. To require OPA as a second gate, launch an 
 ## Documentation
 
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
+- [HTTP API contract](docs/API-HTTP-CONTRACT.md)
+- [Changelog](CHANGELOG.md)
 - [Roadmap and maturity gates](docs/ROADMAP.md)
 - [Engineering backlog and GitHub issues](docs/BACKLOG.md)
 - [Work plan](docs/WORK-PLAN.md)

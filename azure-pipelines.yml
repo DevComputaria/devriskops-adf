@@ -13,3 +13,9 @@ steps:
     displayName: Build API
   - script: dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
     displayName: Run executable acceptance tests
+  - script: dotnet run --project tests/Adf.Phase2.Tests/Adf.Phase2.Tests.csproj -c Release
+    displayName: Run phase 2 regression tests
+  - script: dotnet run --project tests/Adf.HttpContract.Tests/Adf.HttpContract.Tests.csproj -c Release
+    displayName: Run HTTP mapping tests
+  - script: python3 tests/http_contract.py
+    displayName: Run HTTP contract integration tests

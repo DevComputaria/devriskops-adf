@@ -4,7 +4,7 @@ import json
 import os
 import time
 import uuid
-from demo import post
+from demo import post, verify_live
 
 if __name__ == "__main__":
     if os.environ.get("ADF_CONFIRM_LIVE_LAB") != "adf-lab/adf-quarantine-target":
@@ -25,8 +25,8 @@ if __name__ == "__main__":
     action=post(route+"/execute-live",{"proposalId":p["id"]},"reviewer")
     assert action["liveAction"]["state"]=="applied",action
     for _ in range(15):
-        v=post(route+"/verify-live",{})
-        if v["verification"]["status"]=="live-replica-count-verified":
+        v=verify_live(route+"/verify-live")
+        if v is not None and v["verification"]["status"]=="live-replica-count-verified":
             print(json.dumps(v["liveAction"],indent=2));break
         time.sleep(2)
     else: raise SystemExit("Verification pending; inspect case and TTL rollback")
