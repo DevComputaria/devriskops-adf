@@ -1,0 +1,38 @@
+name: ADF Knowledge and Policy CI
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  catalog-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements-catalog.txt
+      - run: python scripts/catalog.py validate
+      - run: python -m unittest discover -s tests/catalog -v
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: '1.6.0'
+      - run: opa test policies/catalog tests/catalog/review_test.rego playbooks/catalog.json knowledge/collection-contracts.json -v
+      - name: Offline CLI review and fail-closed cases
+        run: |
+          set -euo pipefail
+          for example in auth honeytoken financial; do
+            python scripts/catalog.py review "fixtures/catalog/${example}-review.json" > "/tmp/${example}-decision.json"
+            jq -e '.review_ready == true and .execution_authorized == false' "/tmp/${example}-decision.json"
+          done
+          jq -e '.manual_escalation == true' /tmp/honeytoken-decision.json
+          jq -e '.manual_escalation == true' /tmp/financial-decision.json
+          set +e
+          python scripts/catalog.py review fixtures/catalog/honeytoken-stale.json > /tmp/stale-decision.json
+          code=$?
+          set -e
+          test "$code" = 2
+          jq -e '.review_ready == false and .execution_authorized == false and (.reason_codes | index("INVALID_EVIDENCE") != null)' /tmp/stale-decision.json

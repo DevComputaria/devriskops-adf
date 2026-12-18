@@ -1,0 +1,209 @@
+{
+  "version": "1.0.0",
+  "reviewed_on": "2026-12-18",
+  "sources": {
+    "mitre-attack": {
+      "title": "MITRE ATT&CK Enterprise",
+      "url": "https://attack.mitre.org/techniques/",
+      "category": "taxonomy",
+      "purpose": "Technique hypothesis, not attribution.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-attack-stix": {
+      "title": "MITRE ATT&CK STIX 2.1",
+      "url": "https://github.com/mitre-attack/attack-stix-data",
+      "category": "machine-readable",
+      "purpose": "Versioned STIX release; import only approved local snapshot.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-attack-tools": {
+      "title": "MITRE ATT&CK data and tools",
+      "url": "https://attack.mitre.org/resources/attack-data-and-tools/",
+      "category": "methodology",
+      "purpose": "STIX and TAXII distribution.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-engage": {
+      "title": "MITRE Engage matrix",
+      "url": "https://engage.mitre.org/matrix/",
+      "category": "methodology",
+      "purpose": "Prepare, Operate, Understand; engagement objectives.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-engage-kit": {
+      "title": "MITRE Engage Starter Kit",
+      "url": "https://engage.mitre.org/starter-kit/",
+      "category": "methodology",
+      "purpose": "Planning, gating, assessment and after-action review.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-d3fend": {
+      "title": "MITRE D3FEND",
+      "url": "https://d3fend.mitre.org/",
+      "category": "taxonomy",
+      "purpose": "Defensive countermeasure vocabulary.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-d3fend-cr": {
+      "title": "D3FEND Credential Revocation",
+      "url": "https://d3fend.mitre.org/technique/d3f%3ACredentialRevocation/",
+      "category": "taxonomy",
+      "purpose": "D3-CR, possible response subject to authorization.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-atlas": {
+      "title": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org/",
+      "category": "taxonomy",
+      "purpose": "AI risk scenarios; use validated mappings, not inferred technique IDs.",
+      "status": "referenced_not_mirrored"
+    },
+    "nist-ir": {
+      "title": "NIST SP 800-61 Rev. 3",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "category": "methodology",
+      "purpose": "Incident response and risk management.",
+      "status": "referenced_not_mirrored"
+    },
+    "cisa-ir": {
+      "title": "CISA incident and vulnerability response playbooks",
+      "url": "https://www.cisa.gov/sites/default/files/2023-02/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+      "category": "methodology",
+      "purpose": "Containment impact and recovery workflows.",
+      "status": "referenced_not_mirrored"
+    },
+    "cacao": {
+      "title": "OASIS CACAO security playbooks 2.0",
+      "url": "https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html",
+      "category": "standard",
+      "purpose": "Workflow model; ADF format is not CACAO-conformant.",
+      "status": "referenced_not_mirrored"
+    },
+    "stix": {
+      "title": "OASIS STIX 2.1",
+      "url": "https://docs.oasis-open.org/cti/stix/v2.1/cs03/stix-v2.1-cs03.html",
+      "category": "standard",
+      "purpose": "Observed evidence is distinct from threat intelligence assertions.",
+      "status": "referenced_not_mirrored"
+    },
+    "owasp-api": {
+      "title": "OWASP API Security Top 10 2023",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+      "category": "taxonomy",
+      "purpose": "API authorization, consumption and business flows.",
+      "status": "referenced_not_mirrored"
+    },
+    "owasp-llm01": {
+      "title": "OWASP LLM01:2025 Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "category": "taxonomy",
+      "purpose": "Untrusted input isolation.",
+      "status": "referenced_not_mirrored"
+    },
+    "owasp-llm02": {
+      "title": "OWASP LLM02:2025 Sensitive Information Disclosure",
+      "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+      "category": "taxonomy",
+      "purpose": "Sensitive output and data minimization.",
+      "status": "referenced_not_mirrored"
+    },
+    "owasp-llm06": {
+      "title": "OWASP LLM06:2025 Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/?lang=us",
+      "category": "taxonomy",
+      "purpose": "Limit tool capabilities and independent authorization.",
+      "status": "referenced_not_mirrored"
+    },
+    "wazuh-ar": {
+      "title": "Wazuh Active Response configuration",
+      "url": "https://documentation.wazuh.com/current/user-manual/capabilities/active-response/configuration.html",
+      "category": "vendor",
+      "purpose": "Response adapter design/review, not enabled here.",
+      "status": "referenced_not_mirrored"
+    },
+    "aws-waf": {
+      "title": "AWS WAF logging fields",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html",
+      "category": "vendor",
+      "purpose": "Request outcome and rule evidence.",
+      "status": "referenced_not_mirrored"
+    },
+    "aws-cloudtrail": {
+      "title": "AWS CloudTrail record contents",
+      "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html",
+      "category": "vendor",
+      "purpose": "Management and data event metadata.",
+      "status": "referenced_not_mirrored"
+    },
+    "gcp-armor": {
+      "title": "Google Cloud Armor request logging",
+      "url": "https://docs.cloud.google.com/armor/docs/request-logging",
+      "category": "vendor",
+      "purpose": "Distinguish preview and enforced policies.",
+      "status": "referenced_not_mirrored"
+    },
+    "gcp-audit": {
+      "title": "Google Cloud Audit Logs",
+      "url": "https://docs.cloud.google.com/logging/docs/audit",
+      "category": "vendor",
+      "purpose": "Admin Activity and Data Access where enabled.",
+      "status": "referenced_not_mirrored"
+    },
+    "kube-audit": {
+      "title": "Kubernetes Auditing",
+      "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+      "category": "vendor",
+      "purpose": "Audit event identity, verb, object and status.",
+      "status": "referenced_not_mirrored"
+    },
+    "ocsf": {
+      "title": "OCSF",
+      "url": "https://ocsf.io/",
+      "category": "standard",
+      "purpose": "Vendor-neutral event normalization reference.",
+      "status": "referenced_not_mirrored"
+    },
+    "sigma": {
+      "title": "Sigma detection format",
+      "url": "https://sigmahq.io/",
+      "category": "standard",
+      "purpose": "Portable detection engineering; validate content, license and backend.",
+      "status": "referenced_not_mirrored"
+    },
+    "attack-det0080": {
+      "title": "ATT&CK DET0080",
+      "url": "https://attack.mitre.org/detectionstrategies/DET0080/",
+      "category": "taxonomy",
+      "purpose": "Public-facing exploit multi-signal correlation.",
+      "status": "referenced_not_mirrored"
+    },
+    "attack-det0219": {
+      "title": "ATT&CK DET0219",
+      "url": "https://attack.mitre.org/detectionstrategies/DET0219/",
+      "category": "taxonomy",
+      "purpose": "Container escape investigation signals.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-attack-terms": {
+      "title": "ATT&CK Terms of Use",
+      "url": "https://attack.mitre.org/resources/terms-of-use/",
+      "category": "methodology",
+      "purpose": "Review attribution, license and limits before redistributing ATT&CK data.",
+      "status": "referenced_not_mirrored"
+    },
+    "mitre-navigator-spec": {
+      "title": "ATT&CK Navigator layer format 4.5",
+      "url": "https://github.com/mitre-attack/attack-navigator/blob/master/layers/spec/v4.5/layerformat.md",
+      "category": "standard",
+      "purpose": "Navigator export format; mappings do not assert detection coverage.",
+      "status": "referenced_not_mirrored"
+    },
+    "wazuh-alerts": {
+      "title": "Wazuh alert management",
+      "url": "https://documentation.wazuh.com/current/user-manual/manager/alert-management.html",
+      "category": "vendor",
+      "purpose": "Alert metadata and indexer collection.",
+      "status": "referenced_not_mirrored"
+    }
+  }
+}

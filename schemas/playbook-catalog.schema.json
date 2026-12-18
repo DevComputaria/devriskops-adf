@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "adf_content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "playbooks": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1000,
+          "patternProperties": {
+            "^ADF-PB-[0-9]{3}$": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "enum": [
+                    "identity",
+                    "api-edge",
+                    "endpoint",
+                    "data",
+                    "observability",
+                    "kubernetes",
+                    "cloud",
+                    "supply-chain",
+                    "crypto",
+                    "agentic",
+                    "engage",
+                    "financial"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "medium",
+                    "high",
+                    "critical"
+                  ]
+                },
+                "trigger": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "max_evidence_age_seconds": {
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 86400
+                },
+                "required_evidence": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                      },
+                      "requirement": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "source",
+                      "requirement"
+                    ]
+                  }
+                },
+                "min_independent_sources": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 8
+                },
+                "investigation": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "false_positives": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "response": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500,
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "execution": {
+                      "const": "manual-review-only"
+                    },
+                    "requires_owner": {
+                      "const": true
+                    },
+                    "requires_distinct_reviewer": {
+                      "const": true
+                    },
+                    "preconditions": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 10,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "verification": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "rollback": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    "stop_conditions": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 10,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "execution",
+                    "requires_owner",
+                    "requires_distinct_reviewer",
+                    "preconditions",
+                    "verification",
+                    "rollback",
+                    "stop_conditions"
+                  ]
+                },
+                "references": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 20,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                  }
+                },
+                "mappings": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "attack": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 20,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+                      }
+                    },
+                    "engage": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 20,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "attack",
+                    "engage"
+                  ]
+                },
+                "sensitive_workflow": {
+                  "type": "boolean"
+                },
+                "implementation": {
+                  "const": "catalog-review-only"
+                }
+              },
+              "required": [
+                "family",
+                "title",
+                "priority",
+                "trigger",
+                "max_evidence_age_seconds",
+                "required_evidence",
+                "min_independent_sources",
+                "investigation",
+                "false_positives",
+                "response",
+                "references",
+                "mappings",
+                "sensitive_workflow",
+                "implementation"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "playbooks"
+      ]
+    }
+  },
+  "required": [
+    "adf_content"
+  ]
+}

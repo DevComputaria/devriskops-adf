@@ -1,0 +1,58 @@
+{
+  "framework": "MITRE ATT&CK Enterprise",
+  "reviewed_on": "2026-12-18",
+  "mapping_semantics": "investigation hypothesis, not attribution or detection coverage",
+  "upstream_version": "not pinned for manually reviewed links; use import-attack for a versioned snapshot",
+  "techniques": {
+    "T1110": {
+      "name": "Brute Force",
+      "url": "https://attack.mitre.org/techniques/T1110/"
+    },
+    "T1078": {
+      "name": "Valid Accounts",
+      "url": "https://attack.mitre.org/techniques/T1078/"
+    },
+    "T1098": {
+      "name": "Account Manipulation",
+      "url": "https://attack.mitre.org/techniques/T1098/"
+    },
+    "T1136": {
+      "name": "Create Account",
+      "url": "https://attack.mitre.org/techniques/T1136/"
+    },
+    "T1190": {
+      "name": "Exploit Public-Facing Application",
+      "url": "https://attack.mitre.org/techniques/T1190/"
+    },
+    "T1498": {
+      "name": "Network Denial of Service",
+      "url": "https://attack.mitre.org/techniques/T1498/"
+    },
+    "T1486": {
+      "name": "Data Encrypted for Impact",
+      "url": "https://attack.mitre.org/techniques/T1486/"
+    },
+    "T1567": {
+      "name": "Exfiltration Over Web Service",
+      "url": "https://attack.mitre.org/techniques/T1567/"
+    },
+    "T1610": {
+      "name": "Deploy Container",
+      "url": "https://attack.mitre.org/techniques/T1610/"
+    },
+    "T1611": {
+      "name": "Escape to Host",
+      "url": "https://attack.mitre.org/techniques/T1611/"
+    },
+    "T1526": {
+      "name": "Cloud Service Discovery",
+      "url": "https://attack.mitre.org/techniques/T1526/"
+    },
+    "T1195": {
+      "name": "Supply Chain Compromise",
+      "url": "https://attack.mitre.org/techniques/T1195/"
+    }
+  },
+  "attribution": "MITRE ATT&CK is maintained by The MITRE Corporation. References are selected technique IDs and links; no endorsement or coverage claim.",
+  "terms_url": "https://attack.mitre.org/resources/terms-of-use/"
+}

@@ -1,0 +1,37 @@
+{
+  "playbook_id": "ADF-PB-001",
+  "case_id": "case-synthetic",
+  "asset_id": "asset-synthetic",
+  "trigger": "auth_failure_burst",
+  "environment": "lab",
+  "intent": "review",
+  "now_unix": 1800000000,
+  "scope_confirmed": true,
+  "asset_context": {
+    "owner_confirmed": true,
+    "criticality": "medium",
+    "protected": false
+  },
+  "evidence": [
+    {
+      "key": "auth",
+      "source": "idp",
+      "id": "evidence-0",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "bdf49c3c3882102fc017ffb661108c63a836d065888a4093994398cc55c2ea2f",
+      "status": "verified"
+    },
+    {
+      "key": "edge",
+      "source": "edge",
+      "id": "evidence-1",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "a1cb100f57e971cacf269e7c26e4630a25a8e9d4bdd35e32df1a80b66b896254",
+      "status": "verified"
+    }
+  ]
+}

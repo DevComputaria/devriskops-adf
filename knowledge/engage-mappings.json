@@ -1,0 +1,63 @@
+{
+  "framework": "MITRE Engage",
+  "source": "mitre-engage",
+  "reviewed_on": "2026-12-18",
+  "activities": {
+    "prepare-gating": {
+      "phase": "Prepare",
+      "goal_or_approach": "Plan",
+      "activity": "Gating Criteria",
+      "adf_application": "Scope, stop conditions, authorized owner and isolation before any deployment.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "prepare-persona": {
+      "phase": "Prepare",
+      "goal_or_approach": "Plan",
+      "activity": "Persona Creation",
+      "adf_application": "Use only explicitly owned, non-real synthetic identities in an isolated lab.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "prepare-objective": {
+      "phase": "Prepare",
+      "goal_or_approach": "Plan",
+      "activity": "Operational Objective",
+      "adf_application": "Define defensive collection objective and measurable completion.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "expose-api": {
+      "phase": "Operate",
+      "goal_or_approach": "Expose / Collect",
+      "activity": "API Monitoring",
+      "adf_application": "Observe scoped decoy/API interactions as redacted metadata.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "expose-system": {
+      "phase": "Operate",
+      "goal_or_approach": "Expose / Collect",
+      "activity": "System Activity Monitoring",
+      "adf_application": "Collect bounded activity metadata on the designated decoy.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "expose-lure": {
+      "phase": "Operate",
+      "goal_or_approach": "Expose / Detect",
+      "activity": "Lures",
+      "adf_application": "Detect use of pre-approved synthetic artifacts; never lure users or external systems.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "affect-isolation": {
+      "phase": "Operate",
+      "goal_or_approach": "Affect / Disrupt",
+      "activity": "Isolation",
+      "adf_application": "Contain only explicitly owned disposable engagement infrastructure.",
+      "mapping_type": "ADF interpretive mapping"
+    },
+    "understand-review": {
+      "phase": "Understand",
+      "goal_or_approach": "Analyze",
+      "activity": "After-Action Review",
+      "adf_application": "Record observations, safety events, effectiveness and lessons learned.",
+      "mapping_type": "ADF interpretive mapping"
+    }
+  }
+}

@@ -1,0 +1,2057 @@
+{
+  "adf_content": {
+    "version": "1.0.0",
+    "playbooks": {
+      "ADF-PB-001": {
+        "family": "identity",
+        "title": "Tentativas excessivas de autenticação",
+        "priority": "high",
+        "trigger": "auth_failure_burst",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Falhas por principal e intervalo; observar sucessos correlatos."
+          },
+          {
+            "key": "edge",
+            "source": "edge",
+            "requirement": "Confirmar origem agregada e resultado da borda."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar volume com baseline por cliente e identidade.",
+          "Verificar sucesso anômalo, MFA e alterações de origem."
+        ],
+        "false_positives": [
+          "Teste de carga autorizado",
+          "Falha de integração de credenciais"
+        ],
+        "response": {
+          "action": "review-auth-rate-limit",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Verificar queda de falhas sem bloquear sessões legítimas.",
+          "rollback": "Remover apenas a restrição aprovada; validar login legítimo.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "owasp-api",
+          "aws-waf",
+          "gcp-armor",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1110"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-002": {
+        "family": "identity",
+        "title": "Uso anômalo de conta válida",
+        "priority": "high",
+        "trigger": "identity_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Sessão, resultado de MFA e origem contextual."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Operações efetivamente realizadas na sessão."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar identidade, sessão, origem e histórico.",
+          "Correlacionar ações com permissões e eventos da aplicação."
+        ],
+        "false_positives": [
+          "VPN corporativa",
+          "Viagem ou rotação de dispositivo"
+        ],
+        "response": {
+          "action": "review-session-containment",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Sessão aprovada como comprometida não realiza novas ações; usuário legítimo atendido.",
+          "rollback": "Restaurar acesso após comprovação de identidade e reautenticação; não reativar token comprometido.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-d3fend-cr",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1078"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-003": {
+        "family": "identity",
+        "title": "Mudança de privilégio não conciliada",
+        "priority": "critical",
+        "trigger": "privilege_change",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "cloud_audit",
+            "requirement": "Identidade, recurso, operação e resultado."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Janela, escopo e aprovação da mudança."
+          },
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Sessão administrativa associada."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar alteração a versão prévia e ticket aprovado.",
+          "Avaliar privilégios efetivos, dependências e dono."
+        ],
+        "false_positives": [
+          "Provisionamento automatizado",
+          "Mudança emergencial autorizada"
+        ],
+        "response": {
+          "action": "review-privilege-restoration",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar permissões esperadas e ausência de acesso excedente.",
+          "rollback": "Aplicar somente a versão aprovada pelo dono; preservar acesso de emergência.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-cloudtrail",
+          "gcp-audit",
+          "mitre-d3fend-cr",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1098"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-004": {
+        "family": "identity",
+        "title": "Criação inesperada de identidades",
+        "priority": "high",
+        "trigger": "unexpected_account_created",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "cloud_audit",
+            "requirement": "Identidade criada, ator e resultado."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Provisionamento aprovado ou exceção."
+          },
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Atividade posterior da identidade."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conferir identidade com onboarding e inventário.",
+          "Distinguir serviço automatizado de conta desconhecida."
+        ],
+        "false_positives": [
+          "Onboarding em lote",
+          "Conta efêmera de automação"
+        ],
+        "response": {
+          "action": "review-account-suspension",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar estado da conta e ausência de uso novo.",
+          "rollback": "Restabelecer somente após validação pelo dono e ajuste de credenciais.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-cloudtrail",
+          "gcp-audit",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1136"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-005": {
+        "family": "identity",
+        "title": "Anomalia OAuth ou JWT",
+        "priority": "high",
+        "trigger": "token_validation_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Emissor/audiência verificados por metadados e evento de emissão."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Resultado de validação JWT e rota sem token bruto."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar issuer, audience, assinatura e política esperada por aplicação.",
+          "Confrontar relógio, rotação de chaves e falhas legítimas."
+        ],
+        "false_positives": [
+          "Rotação de JWK",
+          "Desvio de relógio"
+        ],
+        "response": {
+          "action": "review-session-containment",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Tokens inválidos rejeitados e autenticação válida preservada.",
+          "rollback": "Reverter apenas ajuste de configuração comprovado como incorreto.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "owasp-api"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-006": {
+        "family": "api-edge",
+        "title": "Explosão de consumo de API",
+        "priority": "high",
+        "trigger": "api_burst",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "edge",
+            "source": "edge",
+            "requirement": "Contagem, ação e política; distinguir preview de bloqueio."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Latência, erros e rota normalizada."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Verificar baseline por rota e parceiro.",
+          "Separar demanda legítima, retry storm e abuso de recursos."
+        ],
+        "false_positives": [
+          "Campanha ou pico de demanda",
+          "Retentativa de parceiro"
+        ],
+        "response": {
+          "action": "review-edge-rate-limit",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Latência e taxa de erros retornam ao SLO; tráfego legítimo preservado.",
+          "rollback": "Remover somente a regra temporária de rate limiting após reavaliação.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "owasp-api",
+          "aws-waf",
+          "gcp-armor"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-007": {
+        "family": "api-edge",
+        "title": "Suspeita de acesso indevido a objetos",
+        "priority": "high",
+        "trigger": "object_authorization_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Resultado da checagem de autorização e identificador opaco do evento."
+          },
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Identidade e escopo da sessão."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Validar invariantes de autorização usando registros redigidos.",
+          "Consultar dono do contrato e testes de separação por tenant."
+        ],
+        "false_positives": [
+          "Acesso delegado legítimo",
+          "Erros de mapeamento entre tenants"
+        ],
+        "response": {
+          "action": "review-api-authorization",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Verificar testes de contratos negativos e positivos em homologação.",
+          "rollback": "Restaurar versão aprovada da política se surgir regressão; manter incidente aberto.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "owasp-api"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-008": {
+        "family": "api-edge",
+        "title": "Suspeita de exploração de API IIS/.NET",
+        "priority": "critical",
+        "trigger": "public_application_exploit_suspected",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "edge",
+            "source": "edge",
+            "requirement": "Alerta da borda e resultado efetivo."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Rota, trace e falha técnica contextual."
+          },
+          {
+            "key": "runtime",
+            "source": "runtime",
+            "requirement": "Sinal independente de execução ou comportamento inesperado."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Correlacionar evento de entrada com efeito observado no serviço.",
+          "Inspecionar versão implantada e telemetria de runtime, sem executar payload."
+        ],
+        "false_positives": [
+          "DAST autorizado",
+          "Regra WAF falso positivo"
+        ],
+        "response": {
+          "action": "review-workload-containment",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar ausência de novos efeitos e serviço saudável em capacidade segura.",
+          "rollback": "Recuperar somente configuração/imagem validada com autorização e monitoramento.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "attack-det0080",
+          "owasp-api",
+          "aws-waf",
+          "gcp-armor",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1190"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-009": {
+        "family": "api-edge",
+        "title": "Alerta WAF prévio versus decisão real",
+        "priority": "medium",
+        "trigger": "waf_preview_match",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "edge",
+            "source": "edge",
+            "requirement": "Campo de preview e ação aplicada; separar permitido de negado."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Confirmação do efeito no backend e status."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conferir política solicitada, prioridade e modo preview.",
+          "Identificar falsos positivos e resultado real antes de propor alteração."
+        ],
+        "false_positives": [
+          "Regra em avaliação",
+          "Solicitação já bloqueada por outra regra"
+        ],
+        "response": {
+          "action": "review-waf-policy",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar decisão aplicada e cenário legítimo em homologação.",
+          "rollback": "Restaurar versão anterior, incluindo modo preview e prioridade.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-waf",
+          "gcp-armor"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-010": {
+        "family": "api-edge",
+        "title": "Automação de fluxo de negócio sensível",
+        "priority": "high",
+        "trigger": "sensitive_business_flow_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Sequência agregada de rotas e volume por identidade."
+          },
+          {
+            "key": "transaction",
+            "source": "transaction",
+            "requirement": "Resultado financeiro, taxas e correlação opaca."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar volume e sequência ao contrato de negócio.",
+          "Validar limite, idempotência e impacto no cliente."
+        ],
+        "false_positives": [
+          "Processamento agendado",
+          "Reprocessamento legítimo"
+        ],
+        "response": {
+          "action": "review-business-flow-limit",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Fluxo normal continua sem duplicidade ou bloqueio generalizado.",
+          "rollback": "Reverter limitação temporária mediante aprovação de risco.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "owasp-api"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-011": {
+        "family": "api-edge",
+        "title": "Degradação de disponibilidade por tráfego",
+        "priority": "high",
+        "trigger": "network_availability_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "network",
+            "source": "network",
+            "requirement": "Volume e direção agregados; capacidade disponível."
+          },
+          {
+            "key": "edge",
+            "source": "edge",
+            "requirement": "Frequência, ação e latência da borda."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Distinguir saturação de rede de gargalo de aplicação.",
+          "Correlacionar SLO, erros e perfil histórico por região."
+        ],
+        "false_positives": [
+          "Evento comercial",
+          "Falha de provedor"
+        ],
+        "response": {
+          "action": "review-traffic-mitigation",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Disponibilidade e latência recuperadas, sem perda de tráfego relevante.",
+          "rollback": "Retirar mudanças temporárias de tráfego e acompanhar SLO.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-waf",
+          "gcp-armor",
+          "cisa-ir",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1498"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-012": {
+        "family": "endpoint",
+        "title": "Suspeita de ransomware",
+        "priority": "critical",
+        "trigger": "file_encryption_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "endpoint",
+            "source": "endpoint",
+            "requirement": "Alerta de modificação em massa/criptografia por agente."
+          },
+          {
+            "key": "runtime",
+            "source": "runtime",
+            "requirement": "Processo e alterações correlatas por categoria."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Criticidade e dependências do ativo."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar comportamento por fontes independentes.",
+          "Preservar evidência e validar backup recuperável antes de decisão de isolamento."
+        ],
+        "false_positives": [
+          "Backup ou compressão autorizada",
+          "Criptografia corporativa planejada"
+        ],
+        "response": {
+          "action": "review-endpoint-isolation",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar restrição autorizada, ausência de progressão e plano de recuperação.",
+          "rollback": "Reconectar apenas após validação de integridade e autorização de incidente.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "cisa-ir",
+          "wazuh-ar",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1486"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-013": {
+        "family": "endpoint",
+        "title": "Execução de processo inesperado",
+        "priority": "high",
+        "trigger": "runtime_process_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "endpoint",
+            "source": "endpoint",
+            "requirement": "Regra, identidade do agente e categoria do processo."
+          },
+          {
+            "key": "runtime",
+            "source": "runtime",
+            "requirement": "Relação serviço/contêiner e processo observado."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar a imagem/serviço inventariado e mudança aprovada.",
+          "Correlacionar sinais de runtime e identidade do host."
+        ],
+        "false_positives": [
+          "Script de manutenção autorizado",
+          "Atualização do aplicativo"
+        ],
+        "response": {
+          "action": "review-endpoint-isolation",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar fim do efeito suspeito e funcionamento previsto do serviço.",
+          "rollback": "Reconectar ou restaurar somente versão verificada pelo dono.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "wazuh-ar"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-014": {
+        "family": "data",
+        "title": "Transferência externa de dados inesperada",
+        "priority": "critical",
+        "trigger": "egress_exfiltration_suspected",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "network",
+            "source": "network",
+            "requirement": "Volume e classe de destino agregado."
+          },
+          {
+            "key": "db",
+            "source": "db",
+            "requirement": "Operações de acesso a dados correlatas e autorização."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Classificação dos dados e vínculos do serviço."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Verificar se exportação é prevista, autorizada e minimizada.",
+          "Correlacionar identidade, volume e origem sem coletar o conteúdo."
+        ],
+        "false_positives": [
+          "ETL autorizado",
+          "Backup externo aprovado"
+        ],
+        "response": {
+          "action": "review-egress-restriction",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar que transferência não autorizada cessou e fluxos aprovados funcionam.",
+          "rollback": "Remover exclusivamente restrição aprovada após avaliação de dados e dono.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "cisa-ir",
+          "stix",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1567"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-015": {
+        "family": "observability",
+        "title": "Lacuna ou perda de telemetria",
+        "priority": "high",
+        "trigger": "telemetry_gap",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "collector",
+            "source": "telemetry",
+            "requirement": "Último evento, intervalo esperado e taxa de perda."
+          },
+          {
+            "key": "agent",
+            "source": "endpoint",
+            "requirement": "Estado do agente ou sensor independente."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Mudança de coletor ou parada planejada."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Identificar falha de transporte, parser, filtragem ou agente.",
+          "Marcar visibilidade insuficiente, sem assumir ausência de ataque."
+        ],
+        "false_positives": [
+          "Janela de manutenção",
+          "Backpressure temporário"
+        ],
+        "response": {
+          "action": "review-telemetry-restoration",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Demonstrar coleta ponta a ponta e cobertura do período ausente.",
+          "rollback": "Reverter apenas ajuste de coleta que causou regressão.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "ocsf",
+          "cisa-ir"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-016": {
+        "family": "kubernetes",
+        "title": "Deployment não previsto",
+        "priority": "high",
+        "trigger": "unexpected_container_deploy",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "kube_audit",
+            "requirement": "Ator, UID, namespace, verbo e resultado."
+          },
+          {
+            "key": "supply",
+            "source": "supply",
+            "requirement": "Digest e attestation da imagem."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Rollout/ticket aprovado."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conciliar UID, digest e GitOps com mudança autorizada.",
+          "Confirmar diferença entre implantação legítima e workload não inventariado."
+        ],
+        "false_positives": [
+          "Canary aprovado",
+          "Job efêmero de CI"
+        ],
+        "response": {
+          "action": "review-workload-containment",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar versão aprovada, réplicas e saúde do serviço.",
+          "rollback": "Restaurar manifesto e réplicas aprovados, sem excluir evidências.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "kube-audit",
+          "mitre-d3fend",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1610"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-017": {
+        "family": "kubernetes",
+        "title": "Suspeita de quebra de isolamento de container",
+        "priority": "critical",
+        "trigger": "container_isolation_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "kube_audit",
+            "requirement": "Configuração de privilégio e mudança de workload por metadados."
+          },
+          {
+            "key": "runtime",
+            "source": "runtime",
+            "requirement": "Sinais de comportamento fora da fronteira esperada."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Dependências de nó/serviço e criticidade."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Cruzar alteração de configuração com sinais de runtime.",
+          "Verificar se componente privilegiado é necessário e aprovado; preservar evidências."
+        ],
+        "false_positives": [
+          "Plugin de rede/CSI legítimo",
+          "Agente de segurança autorizado"
+        ],
+        "response": {
+          "action": "review-workload-containment",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar isolamento e ausência de efeitos correlatos em nós adjacentes.",
+          "rollback": "Restaurar apenas configuração validada, com saúde de dependências.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "attack-det0219",
+          "kube-audit",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1611"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-018": {
+        "family": "cloud",
+        "title": "Enumeração de serviços cloud fora do padrão",
+        "priority": "medium",
+        "trigger": "cloud_discovery_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "cloud_audit",
+            "requirement": "Operações e identidade agregadas por janela."
+          },
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Sessão, contexto e mecanismo de autenticação."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar com atividade habitual do principal e automações.",
+          "Correlacionar com mudanças de permissão e acessos posteriores."
+        ],
+        "false_positives": [
+          "Inventário corporativo",
+          "Scanner autorizado"
+        ],
+        "response": {
+          "action": "review-cloud-identity",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar que o principal tem somente acesso previsto.",
+          "rollback": "Retomar automação legítima após revisão de escopo.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-cloudtrail",
+          "gcp-audit",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1526"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-019": {
+        "family": "cloud",
+        "title": "Exposição pública não autorizada de recurso",
+        "priority": "critical",
+        "trigger": "public_resource_exposure",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "audit",
+            "source": "cloud_audit",
+            "requirement": "Alteração efetiva de política e recurso."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Classificação e política de exposição esperada."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Mudança formal aprovada ou ausente."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar estado efetivo com baseline de exposição.",
+          "Verificar dependências legítimas, classificação e evidência de acesso."
+        ],
+        "false_positives": [
+          "Serviço público explicitamente aprovado",
+          "Mudança planejada de LB"
+        ],
+        "response": {
+          "action": "review-public-access-remediation",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Recurso volta à política aprovada e consumidores autorizados continuam.",
+          "rollback": "Restaurar somente a configuração anterior aprovada após avaliar impacto.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "aws-cloudtrail",
+          "gcp-audit"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-020": {
+        "family": "supply-chain",
+        "title": "Artefato divergente do build aprovado",
+        "priority": "critical",
+        "trigger": "artifact_integrity_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "supply",
+            "source": "supply",
+            "requirement": "Digest, assinatura, build e SBOM esperados."
+          },
+          {
+            "key": "audit",
+            "source": "kube_audit",
+            "requirement": "Imagem/digest efetivamente implantado e autor."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Release e escopo autorizados."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conciliar Provenance, assinatura e digest de build/deploy.",
+          "Verificar alteração de dependências e cadeia de custódia."
+        ],
+        "false_positives": [
+          "Rebuild legítimo com digest novo",
+          "Promoção autorizada ainda não reconciliada"
+        ],
+        "response": {
+          "action": "review-release-hold",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Somente artefato verificado é promovido; rollback testado.",
+          "rollback": "Restaurar release com digest validado e reavaliar compatibilidade.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "cisa-ir",
+          "mitre-attack"
+        ],
+        "mappings": {
+          "attack": [
+            "T1195"
+          ],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-021": {
+        "family": "supply-chain",
+        "title": "Vulnerabilidade em componente alcançável",
+        "priority": "high",
+        "trigger": "reachable_vulnerability",
+        "max_evidence_age_seconds": 86400,
+        "required_evidence": [
+          {
+            "key": "supply",
+            "source": "supply",
+            "requirement": "Componente, versão, advisory e digest do artefato."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Serviço, exposição, dependências e criticidade."
+          },
+          {
+            "key": "cti",
+            "source": "cti",
+            "requirement": "Advisory datado de fonte aprovada."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar versão em execução, exposição e aplicabilidade.",
+          "Priorizar correção por risco; ausência de prova não implica exploração."
+        ],
+        "false_positives": [
+          "Dependência apenas de teste",
+          "Versão corrigida por backport"
+        ],
+        "response": {
+          "action": "review-patch-priority",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar artefato corrigido, regressão e evidências de implantação.",
+          "rollback": "Reverter patch apenas sob exceção formal com mitigação alternativa.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "cisa-ir"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-022": {
+        "family": "supply-chain",
+        "title": "Exposição suspeita de segredo",
+        "priority": "critical",
+        "trigger": "secret_exposure_suspected",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "supply",
+            "source": "supply",
+            "requirement": "Alerta de segredo por identificador/fingerprint redigido."
+          },
+          {
+            "key": "secrets",
+            "source": "secrets",
+            "requirement": "Metadados de acesso e rotação, sem valor."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Plano de rotação aprovado e consumidores."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar pertinência sem exibir segredo.",
+          "Identificar consumidores, expiração e plano coordenado de rotação."
+        ],
+        "false_positives": [
+          "Valor de fixture",
+          "Identificador que se parece com credencial"
+        ],
+        "response": {
+          "action": "review-secret-rotation",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar revogação/rotação e saúde dos consumidores.",
+          "rollback": "Migrar para credencial nova válida; nunca restaurar segredo comprometido.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-d3fend-cr"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-023": {
+        "family": "crypto",
+        "title": "Certificado TLS/mTLS anômalo ou próximo do vencimento",
+        "priority": "high",
+        "trigger": "certificate_validation_anomaly",
+        "max_evidence_age_seconds": 86400,
+        "required_evidence": [
+          {
+            "key": "cert",
+            "source": "cert",
+            "requirement": "Fingerprint, validade e resultado da validação."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Erros TLS/mTLS por serviço e horário."
+          },
+          {
+            "key": "tea",
+            "source": "tea",
+            "requirement": "Serviço consumidor, criticidade e dependências."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conciliar CBOM/inventário com cadeia, validade e consumidores.",
+          "Distinguir expiração, trust store, cadeia incompleta e configuração."
+        ],
+        "false_positives": [
+          "Renovação planejada",
+          "Diferença de relógio ou ambiente"
+        ],
+        "response": {
+          "action": "review-certificate-renewal",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Validar handshakes, consumidores e cadeia aprovada.",
+          "rollback": "Retornar ao certificado anterior somente se válido e não comprometido.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-024": {
+        "family": "agentic",
+        "title": "Prompt injection em agente",
+        "priority": "high",
+        "trigger": "agent_prompt_injection_suspected",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "trace",
+            "source": "llm",
+            "requirement": "Classificação de entrada e trace redigido; sem prompt."
+          },
+          {
+            "key": "decision",
+            "source": "policy",
+            "requirement": "Decisão independente de ferramenta e reason code."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Tratar conteúdo de usuário, ferramentas e RAG apenas como dados.",
+          "Verificar desvio de intenção, ferramenta solicitada e decisão OPA."
+        ],
+        "false_positives": [
+          "Teste de segurança autorizado",
+          "Texto inofensivo contendo instruções"
+        ],
+        "response": {
+          "action": "review-agent-tool-disable",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Ferramenta indevida não é chamada e investigação legítima continua.",
+          "rollback": "Restaurar versão verificada de ferramenta/política sob nova aprovação.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-atlas",
+          "owasp-llm01",
+          "owasp-llm06"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-025": {
+        "family": "agentic",
+        "title": "Excesso de autonomia ou tool call indevida",
+        "priority": "critical",
+        "trigger": "agent_excessive_agency",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "trace",
+            "source": "llm",
+            "requirement": "Tool ID, agente e estado do orçamento."
+          },
+          {
+            "key": "decision",
+            "source": "policy",
+            "requirement": "Decisão, escopo e vínculo de autorização."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Manifesto autorizado da capability."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Comparar capability solicitada ao manifesto permitido.",
+          "Verificar se houve efeito e interromper novas propostas se incerto."
+        ],
+        "false_positives": [
+          "Ferramenta aprovada em teste",
+          "Mudança de capacidade ainda em revisão"
+        ],
+        "response": {
+          "action": "review-agent-tool-disable",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Ações fora de escopo são negadas e orçamento aplicado.",
+          "rollback": "Reabilitar somente capability revisada, não permissões amplas.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-atlas",
+          "owasp-llm06"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-026": {
+        "family": "agentic",
+        "title": "Exposição de informação sensível por LLM",
+        "priority": "critical",
+        "trigger": "agent_sensitive_output",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "trace",
+            "source": "llm",
+            "requirement": "Classe de dados e destinatário por categoria, sem saída bruta."
+          },
+          {
+            "key": "decision",
+            "source": "policy",
+            "requirement": "Resultado de gate de egress/classificação."
+          },
+          {
+            "key": "incident",
+            "source": "incident",
+            "requirement": "Classificação de segurança e escopo da exposição."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conferir se dados saíram da fronteira autorizada.",
+          "Avaliar minimização, retenção e obrigação interna de escalonamento."
+        ],
+        "false_positives": [
+          "Conteúdo sintético de teste",
+          "Classificador excessivamente abrangente"
+        ],
+        "response": {
+          "action": "review-agent-egress-restriction",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Confirmar dados sensíveis bloqueados e respostas permitidas preservadas.",
+          "rollback": "Restaurar apenas egress permitido após prova de minimização.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-atlas",
+          "owasp-llm02"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-027": {
+        "family": "agentic",
+        "title": "Mudança inesperada de modelo ou ferramenta",
+        "priority": "high",
+        "trigger": "agent_tool_integrity_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "trace",
+            "source": "llm",
+            "requirement": "Versão/capability observada e trace metadata."
+          },
+          {
+            "key": "supply",
+            "source": "supply",
+            "requirement": "Digest, provenance e release aprovados."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Registro de mudança de modelo ou ferramenta."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conciliar versão observada ao inventário de capabilities.",
+          "Investigar drift sem enviar conteúdo interno ao fornecedor."
+        ],
+        "false_positives": [
+          "Upgrade aprovado",
+          "Canary de modelo autorizado"
+        ],
+        "response": {
+          "action": "review-agent-tool-disable",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Versão aprovada em execução e testes de decisão passam.",
+          "rollback": "Restaurar versão atestada e manter egress restrito.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-atlas",
+          "owasp-llm06"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-028": {
+        "family": "engage",
+        "title": "Uso de honeytoken ou credencial sintética",
+        "priority": "high",
+        "trigger": "honeytoken_used",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "decoy",
+            "source": "deception",
+            "requirement": "ID sintético, engagement e sensor, sem valor do token."
+          },
+          {
+            "key": "auth",
+            "source": "idp",
+            "requirement": "Evento de uso/validação observado no ambiente autorizado."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar propriedade do decoy, janela e autorização.",
+          "Correlacionar identidade sintética e interação sem atribuir pessoa real."
+        ],
+        "false_positives": [
+          "Teste de validação programado",
+          "Scanner de segurança autorizado"
+        ],
+        "response": {
+          "action": "review-engagement-stop",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Interação registrada sem acesso a recurso real; revisar autorização vigente.",
+          "rollback": "Retirar artefato sintético e manter evidência; nunca habilitar credencial real.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-d3fend",
+          "mitre-engage",
+          "mitre-engage-kit"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": [
+            "prepare-gating",
+            "prepare-persona",
+            "expose-lure",
+            "understand-review"
+          ]
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-029": {
+        "family": "engage",
+        "title": "Interação em API decoy",
+        "priority": "high",
+        "trigger": "decoy_api_interaction",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "decoy",
+            "source": "deception",
+            "requirement": "ID da API decoy e sensor."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Metadados de rota e trace do ambiente segregado."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar objetivo e limites de coleta do engagement.",
+          "Distinguir healthcheck, scanner autorizado e interação não prevista."
+        ],
+        "false_positives": [
+          "Probe de saúde",
+          "Exercício interno aprovado"
+        ],
+        "response": {
+          "action": "review-engagement-stop",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Engagement permanece isolado e nenhuma dependência real foi acessada.",
+          "rollback": "Encerrar endpoint descartável e preservar resumo de evidências.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-engage",
+          "mitre-engage-kit"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": [
+            "prepare-objective",
+            "prepare-gating",
+            "expose-api",
+            "understand-review"
+          ]
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-030": {
+        "family": "engage",
+        "title": "Desvio de isolamento do ambiente de deception",
+        "priority": "critical",
+        "trigger": "engagement_isolation_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "decoy",
+            "source": "deception",
+            "requirement": "Engagement ID, alvo e evento de exceção."
+          },
+          {
+            "key": "network",
+            "source": "network",
+            "requirement": "Metadados de tentativa de comunicação fora da fronteira."
+          },
+          {
+            "key": "policy",
+            "source": "policy",
+            "requirement": "Gate e escopo do engagement."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Confirmar se a interação excedeu regras do engagement.",
+          "Recomendar stop imediato e escalonar qualquer contato involuntário com produção."
+        ],
+        "false_positives": [
+          "Healthcheck interno previamente aprovado",
+          "Erro de classificação de rede"
+        ],
+        "response": {
+          "action": "review-engagement-stop",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Não há novos contatos com produção; ambiente está encerrado ou isolado.",
+          "rollback": "Não reabrir antes de nova validação de isolamento e autorização.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-engage",
+          "mitre-engage-kit"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": [
+            "prepare-gating",
+            "expose-system",
+            "affect-isolation",
+            "understand-review"
+          ]
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-031": {
+        "family": "engage",
+        "title": "Revisão pós-engagement",
+        "priority": "medium",
+        "trigger": "engagement_review_due",
+        "max_evidence_age_seconds": 86400,
+        "required_evidence": [
+          {
+            "key": "decoy",
+            "source": "deception",
+            "requirement": "Identificador do engagement e observações agregadas."
+          },
+          {
+            "key": "incident",
+            "source": "incident",
+            "requirement": "Objetivo, decisões, evidência e encerramento registrados."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Analisar hipóteses, cobertura, falsos positivos e eventos de segurança.",
+          "Propor melhoria revisada de regras; não reutilizar narrativa ou identidades automaticamente."
+        ],
+        "false_positives": [
+          "Exercício cancelado",
+          "Engagement ainda em execução autorizada"
+        ],
+        "response": {
+          "action": "review-engagement-results",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Relatório aprovado, evidência preservada e ações pendentes atribuídas.",
+          "rollback": "Reabrir apenas revisão documental; novo engagement demanda nova autorização.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao",
+          "mitre-engage",
+          "mitre-engage-kit"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": [
+            "prepare-objective",
+            "understand-review"
+          ]
+        },
+        "sensitive_workflow": false,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-032": {
+        "family": "financial",
+        "title": "Duplicidade de operação Pix ou transação",
+        "priority": "critical",
+        "trigger": "transaction_duplicate_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "transaction",
+            "source": "transaction",
+            "requirement": "Referências opacas, estados, idempotency e duplicidade."
+          },
+          {
+            "key": "db",
+            "source": "db",
+            "requirement": "Auditoria da persistência e classe de alteração."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Trace e status do processamento."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Distinguir retry técnico, reenvio e duplicidade efetivamente liquidada.",
+          "Conciliar estados distribuídos com evidências transacionais e outbox."
+        ],
+        "false_positives": [
+          "Retry idempotente legítimo",
+          "Evento repetido sem efeito financeiro"
+        ],
+        "response": {
+          "action": "escalate-financial-incident",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Conciliação independente e ausência de novos efeitos duplicados.",
+          "rollback": "Somente procedimento financeiro formal; ADF jamais altera saldo ou pagamentos.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-033": {
+        "family": "financial",
+        "title": "Alteração não conciliada em regra de bloqueio de riscos",
+        "priority": "critical",
+        "trigger": "financial_control_change",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "db",
+            "source": "db",
+            "requirement": "Objeto/operação de controle e ator por referência."
+          },
+          {
+            "key": "change",
+            "source": "change",
+            "requirement": "Regra, versão, revisão e ticket aprovados."
+          },
+          {
+            "key": "transaction",
+            "source": "transaction",
+            "requirement": "Efeito agregado nas decisões de risco."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Conferir regra e versão esperada com dono de RiskOps.",
+          "Investigar impacto em conta, business unit e operação sem ler dados de clientes."
+        ],
+        "false_positives": [
+          "Deploy homologado de regras",
+          "Mudança emergencial registrada"
+        ],
+        "response": {
+          "action": "escalate-financial-incident",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Controle esperado e testes de regressão aprovados; impacto conciliado.",
+          "rollback": "Restaurar somente via procedimento de mudança autorizado; sem SQL gerado pelo ADF.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      },
+      "ADF-PB-034": {
+        "family": "financial",
+        "title": "Inconsistência de estado de liquidação",
+        "priority": "critical",
+        "trigger": "financial_settlement_state_anomaly",
+        "max_evidence_age_seconds": 900,
+        "required_evidence": [
+          {
+            "key": "transaction",
+            "source": "transaction",
+            "requirement": "Histórico de estado e referência opaca da operação."
+          },
+          {
+            "key": "db",
+            "source": "db",
+            "requirement": "Classe de persistência, outbox e reconciliação."
+          },
+          {
+            "key": "app",
+            "source": "app",
+            "requirement": "Correlação de serviços e retrys."
+          }
+        ],
+        "min_independent_sources": 2,
+        "investigation": [
+          "Validar transição contra contrato de estado e registros independentes.",
+          "Escalar divergência de liquidação, sem inferir fraude ou ajustar saldo."
+        ],
+        "false_positives": [
+          "Atraso de evento",
+          "Reprocessamento em janela prevista"
+        ],
+        "response": {
+          "action": "escalate-financial-incident",
+          "execution": "manual-review-only",
+          "requires_owner": true,
+          "requires_distinct_reviewer": true,
+          "preconditions": [
+            "Confirmar escopo autorizado e identidade imutável do alvo.",
+            "Revisar impacto e plano de recuperação; nunca executar a partir do indicador isolado."
+          ],
+          "verification": "Conciliação de estados e invariantes aprovada por responsável financeiro.",
+          "rollback": "Não executar estorno ou ajuste; equipe responsável define plano formal.",
+          "stop_conditions": [
+            "Evidência contraditória ou desatualizada.",
+            "Alvo fora de escopo, dependência crítica ou verificação indisponível."
+          ]
+        },
+        "references": [
+          "nist-ir",
+          "cacao"
+        ],
+        "mappings": {
+          "attack": [],
+          "engage": []
+        },
+        "sensitive_workflow": true,
+        "implementation": "catalog-review-only"
+      }
+    }
+  }
+}

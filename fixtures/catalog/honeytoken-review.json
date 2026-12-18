@@ -1,0 +1,48 @@
+{
+  "playbook_id": "ADF-PB-028",
+  "case_id": "case-synthetic",
+  "asset_id": "asset-synthetic",
+  "trigger": "honeytoken_used",
+  "environment": "lab",
+  "intent": "review",
+  "now_unix": 1800000000,
+  "scope_confirmed": true,
+  "asset_context": {
+    "owner_confirmed": true,
+    "criticality": "medium",
+    "protected": false
+  },
+  "evidence": [
+    {
+      "key": "decoy",
+      "source": "deception",
+      "id": "evidence-0",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "bdeb9ba22af8fa73e59fe7c4d3c48ae1165617dd76c720773cdf6cbc33a91dd7",
+      "status": "verified"
+    },
+    {
+      "key": "auth",
+      "source": "idp",
+      "id": "evidence-1",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "bdf49c3c3882102fc017ffb661108c63a836d065888a4093994398cc55c2ea2f",
+      "status": "verified"
+    }
+  ],
+  "engagement_context": {
+    "engagement_id": "engagement-synthetic",
+    "case_id": "case-synthetic",
+    "asset_id": "asset-synthetic",
+    "objective_approved": true,
+    "gating_approved": true,
+    "isolated_environment": true,
+    "synthetic_only": true,
+    "stop_plan_approved": true,
+    "no_external_contact": true
+  }
+}

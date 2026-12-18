@@ -1,0 +1,47 @@
+{
+  "playbook_id": "ADF-PB-032",
+  "case_id": "case-synthetic",
+  "asset_id": "asset-synthetic",
+  "trigger": "transaction_duplicate_anomaly",
+  "environment": "lab",
+  "intent": "review",
+  "now_unix": 1800000000,
+  "scope_confirmed": true,
+  "asset_context": {
+    "owner_confirmed": true,
+    "criticality": "medium",
+    "protected": false
+  },
+  "evidence": [
+    {
+      "key": "transaction",
+      "source": "transaction",
+      "id": "evidence-0",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "ce922519a3c3ecaf9b0986c2449c7680895c15f4b0e9818e994e14a4d28b6aaf",
+      "status": "verified"
+    },
+    {
+      "key": "db",
+      "source": "db",
+      "id": "evidence-1",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "7bdc25d1694ef984782a16f6f1710c1c6bc83ba7a131b515baf532bea021d011",
+      "status": "verified"
+    },
+    {
+      "key": "app",
+      "source": "app",
+      "id": "evidence-2",
+      "case_id": "case-synthetic",
+      "asset_id": "asset-synthetic",
+      "observed_unix": 1799999990,
+      "digest": "a172cedcae47474b615c54d510a5d84a8dea3032e958587430b413538be3f333",
+      "status": "verified"
+    }
+  ]
+}
