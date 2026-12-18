@@ -72,7 +72,10 @@ By default local policy is enforced. To require OPA as a second gate, launch an 
 ## Documentation
 
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Roadmap and maturity gates](docs/ROADMAP.md)
+- [Engineering backlog and GitHub issues](docs/BACKLOG.md)
+- [Work plan](docs/WORK-PLAN.md)
+- [First Codex task — ADF-001](docs/tasks/ADF-001-CODEX.md)
 - [Detection catalog](detection/catalog.yaml)
 - [Agent manifests](agents/catalog.yaml)
 - [Integration contracts](integrations/README.md)
