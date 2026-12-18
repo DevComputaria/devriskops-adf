@@ -11,7 +11,10 @@ Entregar defesa agêntica utilizável com evidência e atuação em ambientes au
 | I3 | ADF-003: checkpoint externo verificável | casos de rewrite/truncamento, procedimento do operador |
 | I4 | ADF-004: SBOM/proveniência; ADF-005: ADR licença | artefatos CI verificáveis; decisão do mantenedor (não publicar licença sem autorização) |
 | I5 | ADF-006: adversarial/property suite e regressão | relatório com seeds, testes negativos e CI incluindo kind |
-| I6+ | Executar na ordem de dependências do backlog | gates por versão do roadmap; propostas de PRs individuais |
+| I6+ | Trusted Runtime: ADF-007/008/009/019 | identidade, store, audit e OTEL correlacionados |
+| I7+ | Detection & Knowledge: ADF-010/011/012 | coleta homologada, regras piloto, grafo |
+| I8+ | Agent Orchestration: ADF-013 + ADF-020 → ADF-021 → ADF-014 → ADF-022 | planner/scheduler/worker/replay; gate Fase 3 original (EPIC #27) |
+| I9+ | ADF-015/016 e ADF-017/018 somente após gates aplicáveis | sandbox autorizada, shadow e homologação; PRs individuais |
 
 ## 2. Workflow de engenharia (humano, Codex ou outro coding agent)
 
@@ -49,7 +52,7 @@ Entregar defesa agêntica utilizável com evidência e atuação em ambientes au
 | Evidence & persistence | Proveniência, freshness, hash/anchor, armazenamento e outbox, DR, evidência externa |
 | Perception & Detection | Wazuh/Elastic + TEA, WAF/Cloud Armor, K8s audit, .NET/OTEL, regras revisadas e corpus |
 | Knowledge & playbooks | ATT&CK, Engage, D3FEND, ATLAS, fontes NIST/CISA/OWASP e CACAO/STIX/OCSF; relações e versionamento |
-| Agents & MCP | Planner, specialist workers isolados, tool broker allowlist, quotas, feedback humano |
+| Agents & MCP | Objective planner persistente e versionado, scheduler bounded, workers isolados, tool broker allowlist, quotas, replay e feedback humano |
 | Active defense | Somente sandbox autorizada, ações tipadas e reversíveis, blast radius, kill switch, verificação |
 | Platform & supply chain | devcontainer, CI/CD, SBOM/provenance, EKS/GKE/Cloud Run, observabilidade, FinOps |
 
@@ -63,7 +66,8 @@ Referências e termos de uso: usar [sources.json](../knowledge/sources.json) e [
 | Policy | OPA response + catálogo, malformed/timeout e invariantes geradas; aprovação de policy distinta da aprovação de ação |
 | Persistência | Journal replay e tamper existentes; checkpoint independente, migração PG, concorrência e crash/reconcile |
 | Detection | Corpus positivo/negativo, replay, precisão por domínio e consulta verificável; regras de piloto com versões |
-| Agent & tools | Injection em telemetry e tool output tratados como dados; ferramenta/tenant proibido, quotas, isolamento e timeout |
+| Agent & tools | Injection em telemetry e tool output tratados como dados; ferramenta/tenant proibido, quotas, isolamento e timeout; persistência do plano, concorrência e replay adversarial offline (ADF-020/021/022) |
+| Telemetria | Contrato ADF-019 dos sete planos, correlação com audit, collector indisponível, redaction e teste de cardinalidade; sem substituir o journal |
 | E2E | Demo simulado e kind com ação real descartável existentes; novas capacidades somente em sandbox própria com rollback e readback |
 | Operations | DR, backup restore, rotação de chaves, audit independent, observabilidade e alertas |
 
@@ -111,6 +115,10 @@ Feedback revisado gera mudança de catálogo, regra ou política por PR, corpus 
 | Licença e reutilização | ADF-005: decisão pelo mantenedor, sem alteração de licença neste roadmap |
 | Lab eterno / escopo cresce sem entregas | Gates do roadmap, slices verticais, revisão de métricas, prioridade dos tickets |
 
-## 8. Próxima ação
+## 8. Fase 3 original
+
+A [organização anterior](PHASE-3-AGENT-ORCHESTRATION.md) está preservada no [EPIC #27](https://github.com/DevComputaria/devriskops-adf/issues/27). ADF-019/020/021/022 complementam os tickets existentes, sem duplicar seu escopo. ADF-014 depende do planner e scheduler; ADF-015 depende do harness adversarial e do gate do epic; ADF-017 consome o harness para avaliação longitudinal. A fase permanece pendente. Não iniciar o kernel ou os agentes enquanto o mantenedor estiver revisando a organização do trabalho.
+
+## 9. Próxima ação
 
 Executar [ADF-001](tasks/ADF-001-CODEX.md) em novo PR após aprovação deste planejamento. Os outros tickets já estão disponíveis no [backlog](BACKLOG.md). Sem iniciar implementação de versões futuras nesta etapa documental.

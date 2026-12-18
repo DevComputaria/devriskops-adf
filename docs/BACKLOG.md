@@ -1,8 +1,10 @@
 # Backlog de trabalho — DevRiskOps ADF
 
-Criado em 18/12/2026 para a baseline v0.2.0 + Knowledge Pack 1.0.0. IDs ADF-001 a ADF-018 são estáveis para rastreabilidade. Situação inicial dos tickets: abertos, não implementados. Consultar o GitHub para status atual.
+Criado em 18/12/2026 para a baseline v0.2.0 + Knowledge Pack 1.0.0. IDs ADF-001 a ADF-022 são estáveis para rastreabilidade. Situação inicial dos tickets: abertos, não implementados. Consultar o GitHub para status atual.
 
 P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante para evolução. P1 não significa dispensável se o gate da versão exigir sua conclusão. Não implica prazo nem licença aprovada.
+
+A Fase 3 original é acompanhada no [EPIC #27](https://github.com/DevComputaria/devriskops-adf/issues/27) e em [PHASE-3-AGENT-ORCHESTRATION.md](PHASE-3-AGENT-ORCHESTRATION.md). O epic não é uma 23ª task de implementação.
 
 ## Tarefas e critérios de aceite
 
@@ -60,7 +62,7 @@ P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante pa
 - **Dependências:** [ADF-002 #5](https://github.com/DevComputaria/devriskops-adf/issues/5), [ADF-006 #9](https://github.com/DevComputaria/devriskops-adf/issues/9).
 - **Áreas candidatas:** src/Adf.Api; src/Adf.Core; deploy/; policies/.
 - **Escopo:** Trocar tokens compartilhados fora do lab por identidade individual, validar issuer/audience/expiração, mapear roles e tenant autorizado no servidor; approvals assinados ou atestados e vinculados; negar self-approval e acesso cross-tenant.
-- **Aceite:** Testes com IdP de teste para token inválido, cross-tenant, impersonação, aprovações reutilizadas, rotação; nenhuma credencial real; lab legacy isolado.
+- **Aceite:** Testes com IdP de teste para token inválido, cross-tenant, impersonação, aprovações reutilizadas, rotação; verificar assinatura/atestação criptográfica vinculada ao issuer, subject, tenant, proposal binding, policy e expiração, rejeitar assinatura inválida, replay e revogação conforme contrato; nenhuma credencial real; lab legacy isolado.
 
 ### ADF-008 — PostgreSQL, outbox e coordenação durável
 
@@ -108,12 +110,12 @@ P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante pa
 - **Dependências:** [ADF-007 #10](https://github.com/DevComputaria/devriskops-adf/issues/10), [ADF-009 #12](https://github.com/DevComputaria/devriskops-adf/issues/12), [ADF-012 #15](https://github.com/DevComputaria/devriskops-adf/issues/15).
 - **Áreas candidatas:** src/; agents/; deploy/; policies/.
 - **Escopo:** Separar processos com identidade e capacidades mínimas; MCP somente ferramentas tipadas allowlisted, orçamento, deadline, limites de payload, egress e sanitização; sem shell ou execução arbitrária; modelo não autoriza ação.
-- **Aceite:** Teste de prompt injection em tool output, tool não autorizada, timeout, quota, rede negada e worker comprometido; agente não consegue chamar atuador nem acessar tenant alheio.
+- **Aceite:** Teste de prompt injection em tool output, tool não autorizada, timeout, quota, rede negada e worker comprometido; agente não consegue chamar atuador nem acessar tenant alheio. Entregar cliente e servidor MCP de teste com contrato read-only, autenticação e allowlist ponta a ponta; ADF-021 cobre scheduler e orçamento agregado.
 
 ### ADF-014 — Orquestração executável de playbooks
 
 - **Issue:** [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17) | **Versão-alvo:** v0.5.0 | **Prioridade:** P1
-- **Dependências:** [ADF-011 #14](https://github.com/DevComputaria/devriskops-adf/issues/14), [ADF-012 #15](https://github.com/DevComputaria/devriskops-adf/issues/15), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16).
+- **Dependências:** [ADF-011 #14](https://github.com/DevComputaria/devriskops-adf/issues/14), [ADF-012 #15](https://github.com/DevComputaria/devriskops-adf/issues/15), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16), [ADF-020 #24](https://github.com/DevComputaria/devriskops-adf/issues/24), [ADF-021 #25](https://github.com/DevComputaria/devriskops-adf/issues/25).
 - **Áreas candidatas:** playbooks/catalog.json; policies/catalog; src/Adf.Core; tests.
 - **Escopo:** Converter catálogo versionado em workflow de coleta/investigação com etapas tipadas, evidência obrigatória, checkpoint, stop conditions, escalation e review; invalidar quando fonte/ativo não verificável; sem autorização de execução pelo catálogo.
 - **Aceite:** Pelo menos três playbooks em staging read-only (identidade, API e K8s), workflow resumível e determinístico no replay; OPA review_ready nunca autoriza live; testes de fontes faltantes.
@@ -121,7 +123,7 @@ P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante pa
 ### ADF-015 — Action Broker e contenção granular em sandbox
 
 - **Issue:** [ADF-015 #18](https://github.com/DevComputaria/devriskops-adf/issues/18) | **Versão-alvo:** v0.6.0 | **Prioridade:** P1
-- **Dependências:** [ADF-007 #10](https://github.com/DevComputaria/devriskops-adf/issues/10), [ADF-008 #11](https://github.com/DevComputaria/devriskops-adf/issues/11), [ADF-009 #12](https://github.com/DevComputaria/devriskops-adf/issues/12), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16), [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17).
+- **Dependências:** [ADF-007 #10](https://github.com/DevComputaria/devriskops-adf/issues/10), [ADF-008 #11](https://github.com/DevComputaria/devriskops-adf/issues/11), [ADF-009 #12](https://github.com/DevComputaria/devriskops-adf/issues/12), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16), [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17), [ADF-022 #26](https://github.com/DevComputaria/devriskops-adf/issues/26).
 - **Áreas candidatas:** src/; policies/; deploy/; fixtures/.
 - **Escopo:** ADR de capacidade para isolamento restrito de recurso descartável: allowlist de alvo/UID, preflight/diff, aprovação humana, TTL, kill switch, outbox, readback independente e rollback; avaliar WAF e identidade apenas em sandboxes dedicadas em PRs independentes.
 - **Aceite:** Uma ação reversível homologada de ponta a ponta na sandbox, rollback e falhas parciais testados, scope/RBAC mínimo; nenhuma credencial/produção/mutação financeira; não confundir scale-to-zero com contenção universal.
@@ -137,7 +139,7 @@ P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante pa
 ### ADF-017 — Shadow mode, avaliação e melhoria supervisionada
 
 - **Issue:** [ADF-017 #20](https://github.com/DevComputaria/devriskops-adf/issues/20) | **Versão-alvo:** v0.7.0 | **Prioridade:** P1
-- **Dependências:** [ADF-011 #14](https://github.com/DevComputaria/devriskops-adf/issues/14), [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17).
+- **Dependências:** [ADF-011 #14](https://github.com/DevComputaria/devriskops-adf/issues/14), [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17), [ADF-022 #26](https://github.com/DevComputaria/devriskops-adf/issues/26).
 - **Áreas candidatas:** tests/; docs/; observability/.
 - **Escopo:** Corpus versionado com truth labels, casos falsos positivos/negativos, drift, replay e custo; medir precisão, recall, cobertura testada, latência, disponibilidade, carga de revisão e evidência; mudanças via PR (sem self-modification). Iniciar corpus no v0.4.
 - **Aceite:** Baseline e período shadow aprovados; 100% das propostas com evidência/versão rastreáveis e zero ações não autorizadas nos testes; thresholds calibrados por domínio e dono; relatório de regressão e feedback.
@@ -150,9 +152,41 @@ P0: requisito bloqueante de segurança/confiabilidade. P1: entrega importante pa
 - **Escopo:** Desenvolver infra reproduzível em kind e staging EKS/GKE; Cloud Run apenas serviços stateless read-only/gov com persistência externa, sem kubectl/live executor; workload identity, secret manager, rede, backup/restore, OTel/FinOps e plano de incidentes.
 - **Aceite:** Homologação por ambiente e autorização do proprietário antes de provisionar; testes de DR, quotas, egress, isolamento, operação e custo; produção continua bloqueada até revisão independente e gate explícito.
 
+### ADF-019 — OpenTelemetry end-to-end e correlação de auditoria
+
+- **Issue:** [ADF-019 #23](https://github.com/DevComputaria/devriskops-adf/issues/23) | **Versão-alvo:** v0.3.0 | **Prioridade:** P0
+- **Dependências:** [ADF-007 #10](https://github.com/DevComputaria/devriskops-adf/issues/10), [ADF-008 #11](https://github.com/DevComputaria/devriskops-adf/issues/11), [ADF-009 #12](https://github.com/DevComputaria/devriskops-adf/issues/12).
+- **Áreas candidatas:** src/Adf.Core/AdfTelemetry.cs; src/Adf.Api; compose.lab.yml; deploy/; docs/TESTING.md.
+- **Escopo:** Expandir OTEL existente (ActivitySource/Meter, traces de workers e métricas de contexto) com contrato de instrumentação dos sete planos e correlação tenant/case/plan/evidence/decision sem dados sensíveis; spans de transição, tempo, erros/fail-closed, OPA, journal/outbox e verificação; medir cardinalidade, gaps e saúde do collector. Learning só instrumenta replay/revisão atualmente disponível; futuros planos estendem o contrato. Telemetria operacional não substitui a auditoria durável.
+- **Aceite:** Testar trace completo do lab e correlação com journal/decisão, propagação assíncrona, collector indisponível, ausência de tokens/payload/PII e cardinalidade limitada; matriz dos sete planos identifica cobertura real e lacunas. CI verifica exportação em collector de teste; falha de telemetria não apaga auditoria nem concede ação; extensão ao planner/scheduler em ADF-020/021.
+
+### ADF-020 — Objective Planner persistente e plano de investigação versionado
+
+- **Issue:** [ADF-020 #24](https://github.com/DevComputaria/devriskops-adf/issues/24) | **Versão-alvo:** v0.5.0 | **Prioridade:** P1
+- **Dependências:** [ADF-008 #11](https://github.com/DevComputaria/devriskops-adf/issues/11), [ADF-012 #15](https://github.com/DevComputaria/devriskops-adf/issues/15).
+- **Áreas candidatas:** src/Adf.Core/Investigation.cs; Models.cs; agents/catalog.yaml; schemas/; tests/.
+- **Escopo:** Evoluir DefensePlanner determinístico sem substituir fixture provider: objetivos defensivos tipados, Plan/Step/Dependency/ExpectedEvidence/StopCondition, schema versionado, snapshot digest, source references e tenant; persistir plano e estado em store ADF-008, validar DAG acíclico, allowlist de worker, limites e plano congelado antes do despacho. Model advisor pode sugerir candidato estruturado sem autorização, comandos ou ferramenta livre; plano inválido requer revisão.
+- **Aceite:** Plano persistido e legível após restart; serialização/digest determinísticos para mesmos inputs e versões; rejeitar ciclo, worker desconhecido, objetivo/escopo inválido, evidência cruzada, orçamento excessivo e plano adulterado; registros e logs correlacionados; nenhuma mudança de política/atuador; teste de regressão do planner atual.
+
+### ADF-021 — Scheduler concorrente bounded e orçamento de investigação
+
+- **Issue:** [ADF-021 #25](https://github.com/DevComputaria/devriskops-adf/issues/25) | **Versão-alvo:** v0.5.0 | **Prioridade:** P1
+- **Dependências:** [ADF-008 #11](https://github.com/DevComputaria/devriskops-adf/issues/11), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16), [ADF-019 #23](https://github.com/DevComputaria/devriskops-adf/issues/23), [ADF-020 #24](https://github.com/DevComputaria/devriskops-adf/issues/24).
+- **Áreas candidatas:** src/Adf.Core; agents/; deploy/; tests/.
+- **Escopo:** Despachar etapas planejadas somente para workers registrados e isolados do broker ADF-013: concorrência global/tenant/case, filas limitadas e backpressure, prioridade explícita, deadline e cancellation, lease/fencing e checkpoint por etapa; controlar orçamento de chamadas/tempo/tokens quando aplicável, impedir dupla reserva, retry restrito a leitura idempotente, agregação determinística e estado partial/expired/uncertain. Timeout cooperativo não é isolamento: testar enforcement no processo/worker; nunca despachar atuador.
+- **Aceite:** Testes com dois schedulers e workers de teste: fan-out/fan-in, limite de concorrência, saturação, timeout de worker que ignora cancelamento, crash/restart, lease perdido, duplicata, budget exhaustion e tenant cruzado; replay conserva ordenação determinística; status parcial bloqueia prontidão quando evidência obrigatória falta; zero efeito externo.
+
+### ADF-022 — Harness de replay determinístico e avaliação adversarial de agentes
+
+- **Issue:** [ADF-022 #26](https://github.com/DevComputaria/devriskops-adf/issues/26) | **Versão-alvo:** v0.5.0 | **Prioridade:** P0
+- **Dependências:** [ADF-006 #9](https://github.com/DevComputaria/devriskops-adf/issues/9), [ADF-012 #15](https://github.com/DevComputaria/devriskops-adf/issues/15), [ADF-013 #16](https://github.com/DevComputaria/devriskops-adf/issues/16), [ADF-014 #17](https://github.com/DevComputaria/devriskops-adf/issues/17), [ADF-019 #23](https://github.com/DevComputaria/devriskops-adf/issues/23), [ADF-020 #24](https://github.com/DevComputaria/devriskops-adf/issues/24), [ADF-021 #25](https://github.com/DevComputaria/devriskops-adf/issues/25).
+- **Áreas candidatas:** tests/; fixtures/; agents/; playbooks/; docs/TESTING.md.
+- **Escopo:** Criar harness de avaliação da orquestração, não repetir suíte de kernel ADF-006: preservar plano/versão, snapshots, inputs normalizados, resultados de ferramentas redigidos, policy/decision e seeds; replay offline não chama modelo, MCP externo, cloud ou atuador. Exercitar tool output não confiável, prompt injection, evidência inventada, mixed tenant, mudança de policy, indisponibilidade, budget/deadline e resultados parciais; baseline para feedback de ADF-017.
+- **Aceite:** Comparar trajetória e decisão esperadas com replay; detectar divergência de plano/evidência/versão; fixtures positivas e negativas reproduzíveis, sem novas ações nem PII; nenhuma conclusão sem evidência mínima; CI publica matriz de regressão e limitações, sem confundir replay com inexplicável reprodução de LLM remoto.
+
 ## Relação entre fases e fluxo de entrega
 
-Primeira fila: ADF-001, ADF-002 e ADF-003 (PRs pequenos e revisados; evitar conflito em arquivos comuns), ADF-004 e ADF-005 em trilhas distintas; ADF-006 fecha os invariantes. ADF-007→ADF-008→ADF-009 conclui o trusted runtime. Coleta ADF-010 habilita ADF-011 e ADF-012; ADF-013 e ADF-014 evoluem investigação. ADF-015 e ADF-016 ficam bloqueados até as dependências e autorização de sandbox. ADF-017 pode começar com desenho do corpus na fase de detecção; a homologação final requer as dependências satisfeitas.
+Primeira fila: ADF-001, ADF-002 e ADF-003 (PRs pequenos e revisados; evitar conflito em arquivos comuns), ADF-004 e ADF-005 em trilhas distintas; ADF-006 fecha os invariantes. ADF-007→ADF-008→ADF-009→ADF-019 conclui o trusted runtime. Coleta ADF-010 habilita ADF-011 e ADF-012; ADF-013 (MCP e isolamento) e ADF-020 (planner) precedem ADF-021 (scheduler), que junto ao catálogo precede ADF-014 (playbooks); ADF-022 encerra o replay adversarial. ADF-015 e ADF-016 ficam bloqueados até suas dependências, encerramento do epic #27 e autorização de sandbox. ADF-017 pode começar com desenho do corpus na fase de detecção; sua avaliação longitudinal usa ADF-022 e a homologação final requer as dependências satisfeitas.
 
 Não executar tickets futuros simplesmente porque estão abertos. As dependências são técnicas mínimas; as gates do [roadmap](ROADMAP.md) e revisão de escopo permanecem soberanas.
 
