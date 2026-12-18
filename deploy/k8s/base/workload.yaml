@@ -72,7 +72,7 @@ spec:
             periodSeconds: 10
         - name: opa
           image: openpolicyagent/opa:1.6.0
-          args: ["run", "--server", "--addr=127.0.0.1:8181", "/policies"]
+          args: ["run", "--server", "--addr=127.0.0.1:8181", "/policies/response.rego"]
           volumeMounts:
             - {name: policy, mountPath: /policies, readOnly: true}
           securityContext:

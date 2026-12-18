@@ -28,7 +28,7 @@ services:
     read_only: true
   opa:
     image: openpolicyagent/opa:1.6.0
-    command: ["run", "--server", "--addr=0.0.0.0:8181", "/policies"]
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "/policies/response.rego"]
     volumes: ["./policies:/policies:ro"]
     cap_drop: [ALL]
     read_only: true

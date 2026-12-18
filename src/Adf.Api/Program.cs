@@ -19,10 +19,12 @@ builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton(_=>new Journal(Environment.GetEnvironmentVariable("ADF_JOURNAL")??"data/cases.jsonl"));
 builder.Services.AddSingleton<IInvestigator,FixtureInvestigator>();
 bool liveEnabled=builder.Services.AddLiveServices();
+var opaUrl=Environment.GetEnvironmentVariable("ADF_OPA_URL");
+var opaHealthClient=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(2)};
 builder.Services.AddSingleton<IPolicy>(sp=>{
     IPolicy baseline=new LabPolicy();
     if(sp.GetService<ILiveActuator>() is {} actuator)baseline=new KubernetesLabPolicy(baseline,actuator);
-    var url=Environment.GetEnvironmentVariable("ADF_OPA_URL");
+    var url=opaUrl;
     if(string.IsNullOrWhiteSpace(url)){if(liveEnabled)throw new InvalidOperationException("Live lab requires OPA.");return baseline;}
     // Operator-supplied endpoint only; disable redirection.
     if(!Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || endpoint.Scheme is not ("http" or "https") || (liveEnabled && !endpoint.IsLoopback))
@@ -68,9 +70,16 @@ app.Use(async(context,next)=>{
 static string Actor(HttpContext c)=>(string)c.Items["actor"]!;
 app.MapGet("/health/start",()=>Results.Ok(new{status="started"}));
 app.MapGet("/health/live",()=>Results.Ok(new{status="live"}));
-app.MapGet("/health/read",(DefenseEngine engine)=>{
-    try{_ = engine.List();return Results.Ok(new{status="ready",simulationOnly=!liveEnabled});}
-    catch(InvalidOperationException){return Results.StatusCode(503);}
+app.MapGet("/health/read",async (DefenseEngine engine)=>{
+    try{
+        _ = engine.List();
+        if(!string.IsNullOrWhiteSpace(opaUrl)){
+            using var response=await opaHealthClient.GetAsync(new Uri(new Uri(opaUrl),"/health"));
+            if(!response.IsSuccessStatusCode)return Results.StatusCode(503);
+        }
+        return Results.Ok(new{status="ready",simulationOnly=!liveEnabled});
+    }
+    catch(Exception e) when(e is InvalidOperationException or HttpRequestException or OperationCanceledException){return Results.StatusCode(503);}
 });
 app.MapGet("/info",()=>new{name="DevRiskOps ADF",version="0.2.0",mode=liveEnabled?"kubernetes-lab":"simulation",provider="deterministic"});
 app.MapGet("/diag",()=>new{simulationOnly=!liveEnabled,productionReady=false,policy="lab-v1",externalActions=liveEnabled});
