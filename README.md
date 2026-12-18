@@ -29,7 +29,7 @@ dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
 opa test policies -v
 ```
 
-Tests are executable assertions (nonzero exit on failure), not a claim of an external test runner. CI uses GitHub Actions; Azure DevOps template builds/runs .NET checks. The authoring environment did not provide .NET SDK, Docker or OPA; see PR CI for actual results.
+Tests are executable assertions (nonzero exit on failure), not a claim of an external test runner. CI uses GitHub Actions; Azure DevOps template builds/runs .NET checks. The authoring environment did not provide .NET SDK, Docker or OPA; GitHub Actions is the source of runtime validation. CI includes a localhost API smoke test.
 
 ## API
 
@@ -52,7 +52,7 @@ The stage and decision fields are authoritative, even when HTTP status is 200. A
 
 - **Perception:** strict normalized event contract; synthetic fixtures.
 - **Knowledge:** case context and evidence IDs; TEA/graph connector deferred.
-- **Reasoning:** bounded deterministic investigation provider and rule correlation.
+- **Reasoning:** bounded planner, typed deterministic workers and rule correlation with recorded worker executions.
 - **Governance:** role separation, allowlisted target, policy version, proposal-bound approval and expiry; optional OPA additional veto.
 - **Action:** simulated containment and rollback, idempotent.
 - **Verification:** independent consistency check of recorded simulation, not proof of real-world containment.

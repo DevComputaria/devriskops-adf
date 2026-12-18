@@ -19,7 +19,7 @@ The API coordinates the core via dependency injection. The journal serializes ev
 Cases share asset and correlation ID while observed/investigated. A proposal freezes that case; subsequent correlated events enter a new observed case. IDs are globally deduplicated within the persisted journal. The database is intentionally a single-process lab event journal, not a scalable SIEM.
 
 ## ADR-001 — deterministic vertical slice
-A no-key provider makes outcomes reproducible and tests meaningful. It is not a live multi-LLM agent framework yet; IInvestigator is the provider interface. Agents in the catalog describe roles; their first implementation is the coordinated deterministic flow, not isolated model workers.
+A no-key provider makes outcomes reproducible and tests meaningful. It is not a live multi-LLM agent framework yet; IInvestigator is the provider interface. DefensePlanner selects registered IDefensiveWorker instances from observed domains; each worker receives a read-only shared evidence snapshot. Executions and evidence IDs are recorded per worker and checked against the case. These run in-process, not isolated model workers.
 
 ## ADR-002 — conservative policy boundary
 Baseline policy always checks scope, reviewer, digest, time and simulation mode. OPA is optional extra deny-by-default validation. The simulated actuator never calls a real environment. Approvals expire after ten minutes; actions declare simulation TTL 5–300 seconds.

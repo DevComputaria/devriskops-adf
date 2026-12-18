@@ -8,7 +8,8 @@ namespace Adf.Core;
 public sealed record SecurityEvent(string EventId, DateTimeOffset OccurredAt, string Domain,
     string Kind, string AssetId, string CorrelationId, int Count);
 public sealed record Finding(string RuleId, string Description, string Severity, string[] EvidenceIds);
-public sealed record Plan(string[] Agents, int ToolBudget, string Provider);
+public sealed record AgentExecution(string Agent, string Status, string[] EvidenceIds, string[] FindingIds);
+public sealed record Plan(string[] Agents, int ToolBudget, string Provider, AgentExecution[] Executions);
 public sealed record Assessment(int AutomationScore, string ThreatConfidence, string BusinessImpact,
     string TelemetryConfidence, Finding[] Findings, Plan Plan);
 public sealed record Proposal(string Id, string CaseId, string Target, string Action,

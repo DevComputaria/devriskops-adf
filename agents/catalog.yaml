@@ -4,13 +4,13 @@ mode: deterministic
 agents:
   - name: defense-planner
     permission: read-only
-    implementation: FixtureInvestigator
+    implementation: DefensePlanner
   - name: triage
     permission: read-only
-    implementation: FixtureInvestigator
+    implementation: RuleWorker
   - name: correlation
     permission: read-only
-    implementation: FixtureInvestigator
+    implementation: CorrelationWorker
   - name: risk-assessment
     permission: read-only
     implementation: FixtureInvestigator
@@ -26,4 +26,4 @@ agents:
   - name: reporting
     permission: read-only
     implementation: case-api
-# Declarative reference catalog; separate worker processes and model agents are future work.
+# Declarative reference catalog; in-process workers are implemented; separate worker processes and model agents are future work.

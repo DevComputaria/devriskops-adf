@@ -27,6 +27,8 @@ try{
         var inv=d.Investigate(caseId,CancellationToken.None);
         Check(inv.Assessment!.Findings.Any(f=>f.RuleId=="ATDF-018"),"correlation detection");
         Check(inv.Assessment.TelemetryConfidence=="unknown","no telemetry certainty claimed");
+        Check(inv.Assessment.Plan.Executions.Length==inv.Assessment.Plan.Agents.Length && inv.Assessment.Plan.Agents.Length<=inv.Assessment.Plan.ToolBudget,"bounded executed worker plan");
+        Check(inv.Assessment.Plan.Executions.All(x=>x.EvidenceIds.All(e=>inv.Events.Any(ev=>ev.EventId==e))),"worker evidence grounded");
         var proposed=d.Propose(caseId,30,"analyst");var p=proposed.Proposal!;proposalId=p.Id;
         Throws(()=>d.Execute(caseId,p.Id,"reviewer"),"execution before approval denied");
         Throws(()=>d.Approve(caseId,p.Id,"invalid","reviewer"),"binding mismatch denied");
