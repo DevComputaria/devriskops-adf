@@ -68,6 +68,7 @@ sealed class KubeHandler(string uid):HttpMessageHandler
             if(FailAfterWrite)throw new HttpRequestException("ambiguous test response");
         }
         else if(request.Method!=HttpMethod.Get)throw new Exception("Unexpected method");
-        return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{metadata=new{uid,resourceVersion=(Puts+1).ToString()},spec=new{replicas=Replicas},status=new{replicas=Replicas}}),Encoding.UTF8,"application/json")};
+        object spec=Replicas==0?new object():new{replicas=Replicas};
+        return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{metadata=new{uid,resourceVersion=(Puts+1).ToString()},spec,status=new{replicas=Replicas}}),Encoding.UTF8,"application/json")};
     }
 }

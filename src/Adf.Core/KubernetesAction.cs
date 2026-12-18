@@ -33,7 +33,9 @@ public sealed class KubernetesScaleActuator(BoundedJsonClient client,Func<string
         var returnedUid=metadata.GetProperty("uid").GetString();
         var rv=metadata.GetProperty("resourceVersion").GetString();
         if(returnedUid!=Uid || string.IsNullOrWhiteSpace(rv))throw new InvalidDataException("Kubernetes target identity mismatch.");
-        int desired=root.GetProperty("spec").GetProperty("replicas").GetInt32();
+        // autoscaling/v1 ScaleSpec.replicas is omitempty: a present empty spec means zero.
+        var spec=root.GetProperty("spec");
+        int desired=spec.TryGetProperty("replicas",out var replicas)?replicas.GetInt32():0;
         int running=root.GetProperty("status").GetProperty("replicas").GetInt32();
         if(desired is <0 or >10 || running<0)throw new InvalidDataException("Replica count outside lab limits.");
         return new(Uid,rv,desired,running);
