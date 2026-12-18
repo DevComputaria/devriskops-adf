@@ -32,7 +32,7 @@ Registro cumulativo do trabalho, com histórico da baseline e incrementos por ta
 - `dotnet run --project tests/Adf.HttpContract.Tests -c Release`
 - `python3 tests/http_contract.py`; os testes verificam status/payload, role, correlação, expiração, negação journaled, reavaliação e falha OPA, redaction e idempotência.
 - Regressão .NET core/phase2, OPA response/catálogo, Python catálogo, demo HTTP real, manifests e kind live-lab na CI existente. Resultado efetivo registrado nos runs da PR; Azure DevOps não alegado como executado.
-- Validação local realizada: compilação sintática Python dos quatro scripts, digest do journal sintético, cinco modos do stub OPA e parsing YAML dos workflows. Sem SDK .NET/Docker/OPA no ambiente de autoria; não declarar execução local dessas suítes. Sem deploy ou release.
+- Validação local realizada: compilação sintática Python dos quatro scripts, digest do journal sintético, cinco modos do stub OPA, framing HTTP Content-Length/chunked e parsing YAML dos workflows. Primeiro run revelou que PostAsJsonAsync envia chunked; a fixture foi corrigida, sem alterar a policy ou o comportamento real da API. Sem SDK .NET/Docker/OPA no ambiente de autoria; não declarar execução local dessas suítes. Sem deploy ou release.
 - ADF-002 a ADF-006 são próximas tarefas abertas; issue #4 só encerra após revisão/merge e evidência de aceite.
 
 ## Planning — roadmap e Phase 3 original (18/12/2026)

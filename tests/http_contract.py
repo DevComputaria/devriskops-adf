@@ -41,7 +41,34 @@ class OpaHandler(http.server.BaseHTTPRequestHandler):
         if self.path != "/v1/data/adf/response/allow":
             self.response(404, b"{}")
             return
-        self.rfile.read(int(self.headers["Content-Length"]))
+        # HttpClient.PostAsJsonAsync can stream with Transfer-Encoding: chunked.
+        # Bound the test fixture's reader and accept both standard HTTP framings.
+        limit = 16384
+        try:
+            if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
+                body = bytearray()
+                while True:
+                    size = int(self.rfile.readline(128).split(b";", 1)[0].strip(), 16)
+                    if size < 0 or len(body) + size > limit:
+                        raise ValueError("oversized chunk")
+                    if size == 0:
+                        if self.rfile.readline(128) != b"\r\n":
+                            raise ValueError("unexpected trailer")
+                        break
+                    chunk = self.rfile.read(size)
+                    if len(chunk) != size or self.rfile.read(2) != b"\r\n":
+                        raise ValueError("invalid chunk")
+                    body.extend(chunk)
+            else:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= limit:
+                    raise ValueError("invalid content length")
+                body = self.rfile.read(length)
+            if not isinstance(json.loads(body).get("input"), dict):
+                raise ValueError("missing policy input")
+        except (ValueError, TypeError, AttributeError):
+            self.response(400, b'{}')
+            return
         self.server.calls += 1
         mode = self.server.mode
         status, body = {
