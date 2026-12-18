@@ -15,6 +15,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet build src/Adf.Api/Adf.Api.csproj -c Release
       - run: dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
+      - run: dotnet run --project tests/Adf.Phase2.Tests/Adf.Phase2.Tests.csproj -c Release
       - name: Offline API smoke test
         shell: bash
         run: |
@@ -23,9 +24,12 @@ jobs:
           export ADF_ANALYST_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
           export ADF_REVIEWER_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
           export ADF_JOURNAL="$RUNNER_TEMP/adf-smoke.jsonl"
+          export ADF_CONTEXT_MODE=fixture ADF_ADVISOR_MODE=fixture ADF_EXPECT_FIXTURE=true ADF_FIXTURE_URL=http://127.0.0.1:8090/
+          python3 fixtures/context_server.py > "$RUNNER_TEMP/adf-fixture.log" 2>&1 &
+          fixture_pid=$!
           dotnet run --no-build -c Release --project src/Adf.Api/Adf.Api.csproj > "$RUNNER_TEMP/adf-api.log" 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          trap 'status=$?; if [ $status -ne 0 ]; then tail -n 100 "$RUNNER_TEMP/adf-api.log" "$RUNNER_TEMP/adf-fixture.log"; fi; kill "$pid" "$fixture_pid" 2>/dev/null || true' EXIT
           for i in {1..30}; do
             if curl -fsS http://127.0.0.1:8080/health/read; then break; fi
             sleep 1
@@ -38,3 +42,51 @@ jobs:
         with:
           version: latest
       - run: opa test policies -v
+      - run: docker compose -f compose.lab.yml config --quiet
+      - run: docker compose -f compose.lab.yml -f .devcontainer/compose.yml config --quiet
+      - uses: azure/setup-kubectl@v4
+      - run: |
+          cmp policies/response.rego deploy/k8s/base/response.rego
+          for variant in eks gke live-lab; do kubectl kustomize "deploy/k8s/overlays/$variant" > /dev/null; done
+  kind-live-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: adf-ci
+      - name: Real disposable Kubernetes containment and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADF_ANALYST_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+          export ADF_REVIEWER_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+          docker build -t adf-api:0.2.0 .
+          kind load docker-image adf-api:0.2.0 --name adf-ci
+          kubectl apply -f deploy/k8s/base/namespace.yaml
+          kubectl apply -f deploy/k8s/overlays/live-lab/target.yaml
+          kubectl -n adf-lab rollout status deployment/adf-quarantine-target --timeout=120s
+          kubectl -n adf-lab create secret generic adf-api-tokens --from-literal=ADF_ANALYST_TOKEN="$ADF_ANALYST_TOKEN" --from-literal=ADF_REVIEWER_TOKEN="$ADF_REVIEWER_TOKEN"
+          uid=$(kubectl -n adf-lab get deployment adf-quarantine-target -o jsonpath='{.metadata.uid}')
+          kubectl -n adf-lab create secret generic adf-live-target --from-literal=uid="$uid"
+          kubectl apply -k deploy/k8s/overlays/live-lab
+          kubectl auth can-i update deployments/adf-quarantine-target --subresource=scale -n adf-lab --as=system:serviceaccount:adf-lab:adf
+          if kubectl auth can-i update deployments/adf --subresource=scale -n adf-lab --as=system:serviceaccount:adf-lab:adf; then exit 1; fi
+          kubectl -n adf-lab rollout status deploy/adf --timeout=180s
+          kubectl -n adf-lab port-forward svc/adf 8080:8080 > /tmp/adf-port-forward.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/health/read; then break; fi
+            sleep 1
+          done
+          python3 fixtures/ci_live_lab.py
+          test "$(kubectl -n adf-lab get deploy adf-quarantine-target -o jsonpath='{.spec.replicas}')" = "1"
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n adf-lab get pods,pvc
+          kubectl -n adf-lab logs deploy/adf -c adf --tail=100 || true
+          kubectl -n adf-lab logs deploy/adf -c opa --tail=100 || true
+          kubectl -n adf-lab get events --sort-by=.lastTimestamp || true

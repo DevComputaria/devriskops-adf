@@ -18,7 +18,15 @@ def main():
     for i,(domain,kind,count) in enumerate([("web","api_burst",140),("identity","identity_anomaly",1)]):
         case=post("/events",dict(eventId=f"{nonce}-{i}",occurredAt=now,domain=domain,kind=kind,assetId="lab-api",correlationId=nonce,count=count))
     route="/cases/"+case["id"]
+    context=post(route+"/enrich",{})["context"]
+    if os.environ.get("ADF_EXPECT_FIXTURE")=="true":
+        assert context["coverage"]=="complete",context
+        assert {s["source"] for s in context["sources"]}=={"wazuh","elastic","tea"}
     assessed=post(route+"/investigate",{})
+    advised=post(route+"/advise",{})["advisory"]
+    if os.environ.get("ADF_EXPECT_FIXTURE")=="true":
+        assert assessed["assessment"]["businessImpact"]=="high",assessed
+        assert advised["status"]=="available" and "ATDF-018" in advised["ruleIds"],advised
     assert any(f["ruleId"]=="ATDF-018" for f in assessed["assessment"]["findings"])
     proposed=post(route+"/propose",{"ttlSeconds":30})["proposal"]
     approval=post(route+"/approve",{"proposalId":proposed["id"],"binding":proposed["binding"]},"reviewer")

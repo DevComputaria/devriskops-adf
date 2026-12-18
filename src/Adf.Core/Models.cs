@@ -13,11 +13,11 @@ public sealed record Plan(string[] Agents, int ToolBudget, string Provider, Agen
 public sealed record Assessment(int AutomationScore, string ThreatConfidence, string BusinessImpact,
     string TelemetryConfidence, Finding[] Findings, Plan Plan);
 public sealed record Proposal(string Id, string CaseId, string Target, string Action,
-    string Mode, string PolicyVersion, string RequestedBy, DateTimeOffset ExpiresAt, int TtlSeconds)
+    string Mode, string PolicyVersion, string RequestedBy, DateTimeOffset ExpiresAt, int TtlSeconds, string? Scope = null)
 {
-    public string Binding => Hashing.Sha(JsonSerializer.Serialize(new {
-        Id, CaseId, Target, Action, Mode, PolicyVersion, RequestedBy, ExpiresAt, TtlSeconds
-    }));
+    public string Binding => Scope is null
+        ?Hashing.Sha(JsonSerializer.Serialize(new { Id, CaseId, Target, Action, Mode, PolicyVersion, RequestedBy, ExpiresAt, TtlSeconds }))
+        :Hashing.Sha(JsonSerializer.Serialize(new { Id, CaseId, Target, Action, Mode, PolicyVersion, RequestedBy, ExpiresAt, TtlSeconds, Scope }));
 }
 public sealed record Approval(string ProposalId, string Binding, string Actor, DateTimeOffset ApprovedAt);
 public sealed record PolicyDecision(bool Allowed, string Reason, string Version, DateTimeOffset At);
@@ -27,7 +27,7 @@ public sealed record Verification(string Status, string Method, DateTimeOffset A
 public sealed record CaseSnapshot(string Id, string CorrelationId, string AssetId, string Stage,
     SecurityEvent[] Events, Assessment? Assessment = null, Proposal? Proposal = null,
     Approval? Approval = null, PolicyDecision? Decision = null, Simulation? Simulation = null,
-    Verification? Verification = null);
+    Verification? Verification = null, ContextSnapshot? Context = null, Advisory? Advisory = null, LiveAction? LiveAction = null);
 public static class Hashing
 {
     public static string Sha(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
@@ -54,3 +54,19 @@ public static class Input
             throw new ArgumentException("Invalid count or event time.");
     }
 }
+
+public sealed record SourceObservation(string Source, string Status, string? Category = null, int? Count = null);
+public sealed record ContextSnapshot(string EvidenceBinding, DateTimeOffset CollectedAt, SourceObservation[] Sources)
+{
+    public string Coverage => Sources.All(s=>s.Status=="available")?"complete":
+        Sources.Any(s=>s.Status=="available")?"partial":"unknown";
+}
+public sealed record Advisory(string EvidenceBinding, string Status, string Recommendation,
+    string[] RuleIds, DateTimeOffset CreatedAt);
+public static class EvidenceBinding
+{
+    public static string For(CaseSnapshot c)=>Hashing.Sha(JsonSerializer.Serialize(new {c.Id,c.Events}));
+}
+
+public sealed record LiveAction(string Scope,string Uid,int OriginalReplicas,int? ObservedReplicas,
+    int? ObservedRunningReplicas,string State,DateTimeOffset DeadlineAt,string LastActor,DateTimeOffset UpdatedAt);

@@ -28,3 +28,6 @@
 - [ ] pre-approved reversible actions, expiry sweeps, circuit breakers
 - [ ] independent verification against lab resources and rollback
 - [ ] production use blocked until security review and explicit governance approval
+
+## Phase 2 — 0.2.0
+Implemented in the proposed phase 2 branch: optional bounded read-only context, structured advisory, OTLP traces/metrics, Compose/Dev Container lab, manifests for EKS/GKE, Cloud Run deployment plan, fixed Kubernetes lab Scale executor gated by reviewer and OPA. Production readiness, cloud deployment and durable multi-instance orchestration require additional validation and implementation.
