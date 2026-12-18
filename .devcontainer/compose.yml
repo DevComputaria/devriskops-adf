@@ -1,0 +1,22 @@
+services:
+  adf:
+    profiles: ["standalone"]
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    volumes: [".:/workspace/adf"]
+    environment:
+      ADF_LAB_MODE: "true"
+      ADF_ACTION_MODE: disabled
+      ADF_LISTEN: http://0.0.0.0:8080
+      ADF_ANALYST_TOKEN: lab-devcontainer-analyst-local-only
+      ADF_REVIEWER_TOKEN: lab-devcontainer-reviewer-local-only
+      ADF_JOURNAL: /tmp/adf/cases.jsonl
+      ADF_CONTEXT_MODE: fixture
+      ADF_ADVISOR_MODE: fixture
+      ADF_EXPECT_FIXTURE: "true"
+      ADF_OPA_URL: http://opa:8181/v1/data/adf/response/allow
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
+    depends_on: [fixture, opa, collector]

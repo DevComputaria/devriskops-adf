@@ -74,7 +74,10 @@ public sealed class FixtureInvestigator : IInvestigator
         {
             ct.ThrowIfCancellationRequested();
             if(!_workers.TryGetValue(name,out var worker))throw new InvalidOperationException("Unregistered worker.");
+            using var activity=AdfTelemetry.Source.StartActivity("worker.run");
+            activity?.SetTag("worker",name);
             var result=worker.Run(evidence,ct);
+            AdfTelemetry.WorkerRuns.Add(1,new KeyValuePair<string,object?>("worker",name));
             ct.ThrowIfCancellationRequested();
             if(result.Any(f=>f.EvidenceIds.Length==0||f.EvidenceIds.Any(id=>!validIds.Contains(id))))
                 throw new InvalidOperationException("Worker provided ungrounded findings.");

@@ -26,3 +26,7 @@ Baseline policy always checks scope, reviewer, digest, time and simulation mode.
 
 ## ADR-003 — operational limits
 Single process and bounded events per case, limited request body. Future work: indexed persistence, quotas, retention, tenant boundaries, event freshness, secure clock, metrics/traces and actual telemetry connectors. No unsupported production-readiness or compliance claims.
+
+
+## Phase 2 update
+The original diagram describes the simulation baseline. Optional read-only adapters, constrained advisor and a fixed Kubernetes lab executor are introduced in [usage](USAGE.md) and [infrastructure](INFRASTRUCTURE.md). Production operation remains unsupported.

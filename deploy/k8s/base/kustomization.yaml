@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: adf-lab
+resources: [namespace.yaml, workload.yaml, network.yaml]
+configMapGenerator:
+  - name: adf-policy
+    files: [response.rego]

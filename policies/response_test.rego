@@ -11,3 +11,8 @@ test_expired if { not allow with input as object.union(valid, {"now_unix":200}) 
 test_self_approval if { not allow with input as object.union(valid, {"requested_by":"reviewer"}) }
 test_binding if { not allow with input as object.union(valid, {"approved_binding":"different"}) }
 test_missing_input if { not allow with input as {} }
+
+live := object.union(valid, {"mode":"kubernetes-lab","action":"scale-to-zero","policy_version":"kube-lab-v1","scope":"kubernetes/adf-lab/adf-quarantine-target/00000000-0000-0000-0000-000000000001"})
+test_live_lab if { allow with input as live }
+test_live_wrong_scope if { not allow with input as object.union(live, {"scope":"kubernetes/prod/api/00000000-0000-0000-0000-000000000001"}) }
+test_live_short_ttl if { not allow with input as object.union(live, {"ttl_seconds":5}) }

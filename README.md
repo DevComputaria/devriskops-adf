@@ -1,6 +1,6 @@
 # DevRiskOps ADF — Agentic Defensive Framework
 
-**v0.1.0 — original defensive MVP, simulation only.** A governed, evidence-first implementation of the planner / investigator / policy / response / verification pattern. No offensive execution, actual firewall changes, credential revocation, unrestricted tool calling or production access.
+**v0.2.0 — governed defensive lab with optional real Kubernetes containment.** A governed, evidence-first implementation of the planner / investigator / policy / response / verification pattern. No offensive execution, actual firewall changes, unrestricted workload mutation, credential revocation, unrestricted tool calling or production access.
 
 ## Quick start
 
@@ -46,19 +46,28 @@ Tests are executable assertions (nonzero exit on failure), not a claim of an ext
 | GET /health/start, /health/live, /health/read | any | health |
 | GET /info, /diag | either | redacted metadata |
 
-The stage and decision fields are authoritative, even when HTTP status is 200. A policy denial is recorded in the journal. No network enforcement occurs.
+The stage and decision fields are authoritative, even when HTTP status is 200. A policy denial is recorded in the journal. Simulation does not change external controls. Optional Kubernetes lab execution uses a separate endpoint and is disabled by default.
 
 ## Seven planes
 
 - **Perception:** strict normalized event contract; synthetic fixtures.
-- **Knowledge:** case context and evidence IDs; TEA/graph connector deferred.
+- **Knowledge:** case context and evidence IDs; read-only Wazuh, Elastic and TEA adapters; graph deferred.
 - **Reasoning:** bounded planner, typed deterministic workers and rule correlation with recorded worker executions.
 - **Governance:** role separation, allowlisted target, policy version, proposal-bound approval and expiry; optional OPA additional veto.
-- **Action:** simulated containment and rollback, idempotent.
-- **Verification:** independent consistency check of recorded simulation, not proof of real-world containment.
+- **Action:** simulated containment by default; explicit Kubernetes lab Scale action, verification and rollback.
+- **Verification:** independent simulation consistency check or Kubernetes Scale readback for the live lab.
 - **Learning:** replayable journal; supervised improvement, no self-modifying policies.
 
 By default local policy is enforced. To require OPA as a second gate, launch an operator-controlled OPA instance with policies/ and set ADF_OPA_URL to its /v1/data/adf/response/allow decision endpoint. Missing/invalid results fail closed. The endpoint is operator configuration, not event/model input.
+
+## Phase 2 documentation
+
+- [Testes e devcontainer](docs/TESTING.md)
+- [Modo de uso e operação](docs/USAGE.md)
+- [Infraestrutura e laboratório de contenção real](docs/INFRASTRUCTURE.md)
+- [AWS EKS](docs/DEPLOY-AWS-EKS.md)
+- [GCP GKE](docs/DEPLOY-GCP-GKE.md)
+- [GCP Cloud Run](docs/DEPLOY-GCP-CLOUD-RUN.md)
 
 ## Documentation
 

@@ -1,0 +1,12 @@
+{
+  "name": "DevRiskOps ADF lab",
+  "dockerComposeFile": ["../compose.lab.yml", "compose.yml"],
+  "service": "dev",
+  "runServices": ["dev", "fixture", "opa", "collector"],
+  "workspaceFolder": "/workspace/adf",
+  "remoteUser": "app",
+  "forwardPorts": [8080],
+  "postCreateCommand": "dotnet restore src/Adf.Api/Adf.Api.csproj && dotnet restore tests/Adf.Phase2.Tests/Adf.Phase2.Tests.csproj",
+  "customizations": {"vscode": {"extensions": ["ms-dotnettools.csdevkit"]}},
+  "shutdownAction": "stopCompose"
+}

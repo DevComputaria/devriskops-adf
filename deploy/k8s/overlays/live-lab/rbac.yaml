@@ -1,0 +1,22 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: adf-scale-single-target
+rules:
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    resourceNames: [adf-quarantine-target]
+    verbs: [get, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: adf-scale-single-target
+subjects:
+  - kind: ServiceAccount
+    name: adf
+    namespace: adf-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: adf-scale-single-target

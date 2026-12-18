@@ -8,3 +8,7 @@
 - No real containment, even when allowed. Verification confirms a simulation record only. TTL describes the simulated scope, not a scheduled firewall operation.
 - In an actual regulated environment use stronger identity and approval binding (OIDC, signed identities, scoped roles), external immutable audit, TLS, rate limiting, telemetry redaction, storage limits, disaster recovery, threat model and approval before any actuator can be enabled.
 - Never include real personal data, secrets, customer information, production resource identifiers or regulated telemetry in demo fixtures.
+
+
+## Phase 2 boundary
+Default simulation is unchanged. Explicit Kubernetes lab opt-in enables only Scale GET/PUT for the disposable adf-lab/adf-quarantine-target with fixed UID, reviewer approval, mandatory OPA and restricted RBAC. This is not production authorization. Ambiguous effects require manual reconciliation. See docs/USAGE.md and docs/INFRASTRUCTURE.md.

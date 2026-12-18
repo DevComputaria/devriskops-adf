@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: adf
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: adf-journal
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adf
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: adf}
+  template:
+    metadata:
+      labels: {app: adf}
+    spec:
+      serviceAccountName: adf
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1654
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: adf
+          image: adf-api:0.2.0
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: ADF_LAB_MODE, value: "true"}
+            - {name: ADF_ACTION_MODE, value: disabled}
+            - {name: ADF_LISTEN, value: "http://0.0.0.0:8080"}
+            - {name: ADF_JOURNAL, value: /data/cases.jsonl}
+            - {name: ADF_CONTEXT_MODE, value: disabled}
+            - {name: ADF_ADVISOR_MODE, value: disabled}
+            - {name: ADF_OPA_URL, value: "http://127.0.0.1:8181/v1/data/adf/response/allow"}
+          envFrom:
+            - secretRef: {name: adf-api-tokens}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            runAsUser: 1654
+            runAsGroup: 1654
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          startupProbe:
+            httpGet: {path: /health/start, port: http}
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: {path: /health/read, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 10
+        - name: opa
+          image: openpolicyagent/opa:1.6.0
+          args: ["run", "--server", "--addr=127.0.0.1:8181", "/policies"]
+          volumeMounts:
+            - {name: policy, mountPath: /policies, readOnly: true}
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: adf-journal}}
+        - {name: tmp, emptyDir: {}}
+        - {name: policy, configMap: {name: adf-policy}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adf
+spec:
+  type: ClusterIP
+  selector: {app: adf}
+  ports: [{name: http, port: 8080, targetPort: http}]

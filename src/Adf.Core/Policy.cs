@@ -26,7 +26,7 @@ public sealed class LabPolicy : IPolicy
 
 // Optional additional veto. A local policy must first allow; an OPA error or undefined
 // result always denies. URL is deployment-owned configuration, never case/model input.
-public sealed class OpaPolicy(LabPolicy baseline, HttpClient http, Uri endpoint) : IPolicy
+public sealed class OpaPolicy(IPolicy baseline, HttpClient http, Uri endpoint) : IPolicy
 {
     public PolicyDecision Evaluate(Proposal p, Approval a, DateTimeOffset now)
     {
@@ -36,18 +36,18 @@ public sealed class OpaPolicy(LabPolicy baseline, HttpClient http, Uri endpoint)
         {
             using var ct=new CancellationTokenSource(TimeSpan.FromSeconds(3));
             using var response=http.PostAsJsonAsync(endpoint,new { input=new {
-                mode=p.Mode, action=p.Action, target=p.Target, policy_version=p.PolicyVersion,
+                mode=p.Mode, action=p.Action, target=p.Target, policy_version=p.PolicyVersion, scope=p.Scope,
                 ttl_seconds=p.TtlSeconds, expires_unix=p.ExpiresAt.ToUnixTimeSeconds(),
                 now_unix=now.ToUnixTimeSeconds(), proposal_id=p.Id, binding=p.Binding,
                 approved_proposal_id=a.ProposalId, approved_binding=a.Binding, actor=a.Actor, requested_by=p.RequestedBy
             }},ct.Token).GetAwaiter().GetResult();
-            if(!response.IsSuccessStatusCode) return Deny(now);
+            if(!response.IsSuccessStatusCode) return Deny(now,p.PolicyVersion);
             using var json=JsonDocument.Parse(response.Content.ReadAsStringAsync(ct.Token).GetAwaiter().GetResult());
             bool allowed=json.RootElement.TryGetProperty("result",out var result) && result.ValueKind==JsonValueKind.True;
-            return allowed?new(true,"local and OPA policies allowed",LabPolicy.Version,now):Deny(now);
+            return allowed?new(true,"local and OPA policies allowed",p.PolicyVersion,now):Deny(now,p.PolicyVersion);
         }
         catch (Exception e) when(e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException)
-        { return Deny(now); }
+        { return Deny(now,p.PolicyVersion); }
     }
-    private static PolicyDecision Deny(DateTimeOffset now)=>new(false,"OPA missing, errored or denied",LabPolicy.Version,now);
+    private static PolicyDecision Deny(DateTimeOffset now,string version)=>new(false,"OPA missing, errored or denied",version,now);
 }
