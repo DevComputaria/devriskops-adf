@@ -1,0 +1,15 @@
+services:
+  adf:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ADF_LAB_MODE: "true"
+      ADF_ANALYST_TOKEN: "${ADF_ANALYST_TOKEN:?set analyst token}"
+      ADF_REVIEWER_TOKEN: "${ADF_REVIEWER_TOKEN:?set reviewer token}"
+      ADF_JOURNAL: /tmp/adf/cases.jsonl
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp

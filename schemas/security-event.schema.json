@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ADF normalized event v0.1", "type":"object",
+  "additionalProperties":false,
+  "required":["eventId","occurredAt","domain","kind","assetId","correlationId","count"],
+  "properties":{
+    "eventId":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"},
+    "occurredAt":{"type":"string","format":"date-time"},
+    "domain":{"enum":["web","identity","deception","observability","runtime","cloud"]},
+    "kind":{"enum":["api_burst","identity_anomaly","honeytoken_used","telemetry_gap","runtime_anomaly","cloud_permission_change","baseline"]},
+    "assetId":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"},
+    "correlationId":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$"},
+    "count":{"type":"integer","minimum":1,"maximum":1000000}
+  }
+}

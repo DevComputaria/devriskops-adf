@@ -1,3 +1,74 @@
-# DevRiskOps ADF
+# DevRiskOps ADF — Agentic Defensive Framework
 
-Agentic Defensive Framework — governed defensive security orchestration. Initial implementation under development. No production actions are enabled.
+**v0.1.0 — original defensive MVP, simulation only.** A governed, evidence-first implementation of the planner / investigator / policy / response / verification pattern. No offensive execution, actual firewall changes, credential revocation, unrestricted tool calling or production access.
+
+## Quick start
+
+Requires .NET SDK 10 and Python 3 (demo client). Set two distinct lab secrets (at least 24 characters); do not reuse production credentials. Example below uses local shell-generated tokens.
+
+```sh
+export ADF_LAB_MODE=true
+export ADF_ANALYST_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+export ADF_REVIEWER_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+dotnet run --project src/Adf.Api
+```
+
+In a second shell with the same two environment variables:
+
+```sh
+python3 fixtures/demo.py
+```
+
+The demo submits synthetic web and identity events, investigates, proposes a bounded dry run on the allowlisted lab asset, approves with the reviewer credential, simulates and verifies the record. The API defaults to localhost:8080 and requires explicit lab mode. Health endpoints are unauthenticated; other endpoints require X-ADF-Token. The journal defaults to data/cases.jsonl. For a clean demo use a fresh ADF_JOURNAL path. No LLM subscription or cloud credentials are needed.
+
+## Validate
+
+```sh
+dotnet build src/Adf.Api/Adf.Api.csproj -c Release
+dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
+opa test policies -v
+```
+
+Tests are executable assertions (nonzero exit on failure), not a claim of an external test runner. CI uses GitHub Actions; Azure DevOps template builds/runs .NET checks. The authoring environment did not provide .NET SDK, Docker or OPA; see PR CI for actual results.
+
+## API
+
+| Method / path | Actor | Result |
+|---|---|---|
+| POST /events | analyst | normalized event and case |
+| GET /cases, GET /cases/{id} | either | case evidence |
+| POST /cases/{id}/investigate | analyst | assessment |
+| POST /cases/{id}/propose | analyst | bound proposal, ttlSeconds |
+| POST /cases/{id}/approve | reviewer | proposalId and binding |
+| POST /cases/{id}/execute | reviewer | simulation, proposalId |
+| POST /cases/{id}/verify | analyst | independent journal consistency check |
+| POST /cases/{id}/rollback | reviewer | simulated rollback |
+| GET /health/start, /health/live, /health/read | any | health |
+| GET /info, /diag | either | redacted metadata |
+
+The stage and decision fields are authoritative, even when HTTP status is 200. A policy denial is recorded in the journal. No network enforcement occurs.
+
+## Seven planes
+
+- **Perception:** strict normalized event contract; synthetic fixtures.
+- **Knowledge:** case context and evidence IDs; TEA/graph connector deferred.
+- **Reasoning:** bounded deterministic investigation provider and rule correlation.
+- **Governance:** role separation, allowlisted target, policy version, proposal-bound approval and expiry; optional OPA additional veto.
+- **Action:** simulated containment and rollback, idempotent.
+- **Verification:** independent consistency check of recorded simulation, not proof of real-world containment.
+- **Learning:** replayable journal; supervised improvement, no self-modifying policies.
+
+By default local policy is enforced. To require OPA as a second gate, launch an operator-controlled OPA instance with policies/ and set ADF_OPA_URL to its /v1/data/adf/response/allow decision endpoint. Missing/invalid results fail closed. The endpoint is operator configuration, not event/model input.
+
+## Documentation
+
+- [Architecture and boundaries](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Detection catalog](detection/catalog.yaml)
+- [Agent manifests](agents/catalog.yaml)
+- [Integration contracts](integrations/README.md)
+- [Security model](SECURITY.md)
+- [Acceptance matrix](docs/ACCEPTANCE.md)
+- [Demo](fixtures/demo.py)
+
+Docker Compose is a disposable lab with a tmpfs journal; use the host run with a local persistent journal for replay testing. It binds the published port to loopback. Do not deploy this as a production SOC. A license has not been selected; public visibility does not grant an open-source license.

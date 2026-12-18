@@ -1,0 +1,21 @@
+name: ADF CI
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/Adf.Api/Adf.Api.csproj -c Release
+      - run: dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - run: opa test policies -v
