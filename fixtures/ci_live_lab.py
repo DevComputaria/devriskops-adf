@@ -3,7 +3,7 @@ import datetime
 import subprocess
 import time
 import uuid
-from demo import post
+from demo import post, verify_live
 
 if __name__ == "__main__":
     assert subprocess.check_output(["kubectl","config","current-context"],text=True).strip()=="kind-adf-ci"
@@ -18,8 +18,8 @@ if __name__ == "__main__":
     assert live["liveAction"]["state"]=="applied",live
     def verify():
         for _ in range(35):
-            result=post(base+"/verify-live",{})
-            if result["verification"]["status"]=="live-replica-count-verified":return
+            result=verify_live(base+"/verify-live")
+            if result is not None and result["verification"]["status"]=="live-replica-count-verified":return
             time.sleep(2)
         raise AssertionError("Scale status did not converge")
     verify()

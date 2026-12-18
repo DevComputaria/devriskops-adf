@@ -15,6 +15,8 @@ if(analyst.Length<24 || reviewer.Length<24 || analyst==reviewer)
 builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("ADF_LISTEN")??"http://127.0.0.1:8080");
 builder.WebHost.ConfigureKestrel(o=>o.Limits.MaxRequestBodySize=16384);
 builder.Services.ConfigureHttpJsonOptions(o=>o.SerializerOptions.UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow);
+// Binding failures must use the same redacted contract in Development and Production.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o=>o.ThrowOnBadRequest=true);
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton(_=>new Journal(Environment.GetEnvironmentVariable("ADF_JOURNAL")??"data/cases.jsonl"));
 builder.Services.AddSingleton<IInvestigator,FixtureInvestigator>();
@@ -47,25 +49,48 @@ bool Matches(string supplied,string expected)=>
     CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(supplied)),
         SHA256.HashData(Encoding.UTF8.GetBytes(expected)));
 app.Use(async(context,next)=>{
-    if(!context.Request.Path.StartsWithSegments("/health"))
+    HttpContract.Begin(context);
+    try
     {
-        string token=context.Request.Headers["X-ADF-Token"].ToString();
-        string? actor=Matches(token,analyst)?"analyst":Matches(token,reviewer)?"reviewer":null;
-        if(actor is null){context.Response.StatusCode=401;return;}
-        var path=context.Request.Path.Value??"";
-        if(context.Request.Method!="GET")
+        if(!context.Request.Path.StartsWithSegments("/health"))
         {
-            bool reviewerAction=path.EndsWith("/approve",StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith("/execute",StringComparison.OrdinalIgnoreCase) || path.EndsWith("/rollback",StringComparison.OrdinalIgnoreCase) || path.EndsWith("/execute-live",StringComparison.OrdinalIgnoreCase) || path.EndsWith("/rollback-live",StringComparison.OrdinalIgnoreCase);
-            if((reviewerAction && actor!="reviewer")||(!reviewerAction && actor!="analyst"))
-            {context.Response.StatusCode=403;return;}
+            string token=context.Request.Headers["X-ADF-Token"].ToString();
+            string? actor=Matches(token,analyst)?"analyst":Matches(token,reviewer)?"reviewer":null;
+            if(actor is null){await HttpContract.Write(context,401,"AUTHENTICATION_REQUIRED");return;}
+            // Normalize the optional trailing slash used by endpoint routing.
+            var path=(context.Request.Path.Value??"").TrimEnd('/');
+            if(context.Request.Method!="GET")
+            {
+                bool reviewerAction=path.EndsWith("/approve",StringComparison.OrdinalIgnoreCase) ||
+                    path.EndsWith("/execute",StringComparison.OrdinalIgnoreCase) || path.EndsWith("/rollback",StringComparison.OrdinalIgnoreCase) ||
+                    path.EndsWith("/execute-live",StringComparison.OrdinalIgnoreCase) || path.EndsWith("/rollback-live",StringComparison.OrdinalIgnoreCase);
+                if((reviewerAction && actor!="reviewer")||(!reviewerAction && actor!="analyst"))
+                {await HttpContract.Write(context,403,"ROLE_FORBIDDEN");return;}
+            }
+            context.Items["actor"]=actor;
         }
-        context.Items["actor"]=actor;
+        await next(context);
+        // Normalize empty status results (e.g. readiness, routing/method errors).
+        if(!context.Response.HasStarted && context.Response.StatusCode>=400)
+            await HttpContract.WriteStatus(context,context.Response.StatusCode);
     }
-    try{await next(context);}
-    catch(KeyNotFoundException){if(!context.Response.HasStarted){context.Response.StatusCode=404;await context.Response.WriteAsJsonAsync(new{error="Not found"});}}
-    catch(ArgumentException){if(!context.Response.HasStarted){context.Response.StatusCode=400;await context.Response.WriteAsJsonAsync(new{error="Invalid request"});}}
-    catch(InvalidOperationException){if(!context.Response.HasStarted){context.Response.StatusCode=409;await context.Response.WriteAsJsonAsync(new{error="Operation not valid in current state"});}}
+    catch(BadHttpRequestException ex) when(!context.Response.HasStarted)
+    {await HttpContract.WriteStatus(context,ex.StatusCode);}
+    catch(KeyNotFoundException) when(!context.Response.HasStarted)
+    {await HttpContract.Write(context,404,"NOT_FOUND");}
+    catch(ArgumentException) when(!context.Response.HasStarted)
+    {await HttpContract.Write(context,400,"INVALID_REQUEST",HttpContract.ExistingCaseId(context));}
+    catch(InvalidOperationException) when(!context.Response.HasStarted)
+    {await HttpContract.Write(context,409,"STATE_CONFLICT",HttpContract.ExistingCaseId(context));}
+    catch(OperationCanceledException) when(context.RequestAborted.IsCancellationRequested)
+    { /* A disconnected caller cannot receive an error; action state remains in the journal. */ }
+    catch(Exception ex) when(!context.Response.HasStarted)
+    {
+        bool unavailable=ex is IOException or HttpRequestException or OperationCanceledException;
+        // Never write exception text, request bodies, credential headers or stack traces to the response/log.
+        app.Logger.LogError("ADF request failed ({FailureType}); correlation {CorrelationId}",ex.GetType().Name,HttpContract.CorrelationId(context));
+        await HttpContract.Write(context,unavailable?503:500,unavailable?"SERVICE_UNAVAILABLE":"INTERNAL_ERROR",HttpContract.ExistingCaseId(context));
+    }
 });
 static string Actor(HttpContext c)=>(string)c.Items["actor"]!;
 app.MapGet("/health/start",()=>Results.Ok(new{status="started"}));
@@ -99,14 +124,26 @@ app.MapPost("/cases/{id}/advise",async (string id,DefenseEngine e,IAdvisoryProvi
     return e.AttachAdvisory(id,result);
 });
 app.MapPost("/cases/{id}/investigate",(string id,DefenseEngine e,HttpContext c)=>e.Investigate(id,c.RequestAborted));
-app.MapPost("/cases/{id}/propose",(string id,ProposeRequest r,DefenseEngine e,HttpContext c)=>e.Propose(id,r.TtlSeconds,Actor(c),r.Mode));
-app.MapPost("/cases/{id}/approve",(string id,ApprovalRequest r,DefenseEngine e,HttpContext c)=>e.Approve(id,r.ProposalId,r.Binding,Actor(c)));
-app.MapPost("/cases/{id}/execute",(string id,ExecuteRequest r,DefenseEngine e,HttpContext c)=>e.Execute(id,r.ProposalId,Actor(c)));
-app.MapPost("/cases/{id}/verify",(string id,DefenseEngine e)=>e.Verify(id));
+app.MapPost("/cases/{id}/propose",(string id,ProposeRequest r,DefenseEngine e,HttpContext c)=>{
+    if(r.Mode is not ("simulate" or "kubernetes-lab"))throw new ArgumentException("Unsupported mode.");
+    return e.Propose(id,r.TtlSeconds,Actor(c),r.Mode);
+});
+app.MapPost("/cases/{id}/approve",(string id,ApprovalRequest r,DefenseEngine e,HttpContext c)=>{
+    HttpContract.RequireValue(r.ProposalId);HttpContract.RequireValue(r.Binding);
+    return HttpContract.Outcome(c,e.Approve(id,r.ProposalId,r.Binding,Actor(c)),CaseOperation.Approve);
+});
+app.MapPost("/cases/{id}/execute",(string id,ExecuteRequest r,DefenseEngine e,HttpContext c)=>{
+    HttpContract.RequireValue(r.ProposalId);
+    return HttpContract.Outcome(c,e.Execute(id,r.ProposalId,Actor(c)),CaseOperation.Execute);
+});
+app.MapPost("/cases/{id}/verify",(string id,DefenseEngine e,HttpContext c)=>HttpContract.Outcome(c,e.Verify(id),CaseOperation.Verify));
 app.MapPost("/cases/{id}/rollback",(string id,DefenseEngine e,HttpContext c)=>e.Rollback(id,Actor(c)));
-app.MapPost("/cases/{id}/execute-live",(string id,ExecuteRequest r,DefenseEngine e,HttpContext c)=>e.ExecuteLive(id,r.ProposalId,Actor(c)));
-app.MapPost("/cases/{id}/verify-live",(string id,DefenseEngine e)=>e.VerifyLive(id));
-app.MapPost("/cases/{id}/rollback-live",(string id,DefenseEngine e,HttpContext c)=>e.RollbackLive(id,Actor(c)));
+app.MapPost("/cases/{id}/execute-live",(string id,ExecuteRequest r,DefenseEngine e,HttpContext c)=>{
+    HttpContract.RequireValue(r.ProposalId);
+    return HttpContract.Outcome(c,e.ExecuteLive(id,r.ProposalId,Actor(c)),CaseOperation.ExecuteLive);
+});
+app.MapPost("/cases/{id}/verify-live",(string id,DefenseEngine e,HttpContext c)=>HttpContract.Outcome(c,e.VerifyLive(id),CaseOperation.VerifyLive));
+app.MapPost("/cases/{id}/rollback-live",(string id,DefenseEngine e,HttpContext c)=>HttpContract.Outcome(c,e.RollbackLive(id,Actor(c)),CaseOperation.RollbackLive));
 app.Run();
 
 record ProposeRequest(int TtlSeconds,string Mode="simulate");

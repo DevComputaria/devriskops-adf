@@ -16,6 +16,9 @@ jobs:
       - run: dotnet build src/Adf.Api/Adf.Api.csproj -c Release
       - run: dotnet run --project tests/Adf.Tests/Adf.Tests.csproj -c Release
       - run: dotnet run --project tests/Adf.Phase2.Tests/Adf.Phase2.Tests.csproj -c Release
+      - run: dotnet run --project tests/Adf.HttpContract.Tests/Adf.HttpContract.Tests.csproj -c Release
+      - name: HTTP contract, journal and fail-closed integration tests
+        run: python3 tests/http_contract.py
       - name: Offline API smoke test
         shell: bash
         run: |

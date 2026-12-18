@@ -12,3 +12,6 @@
 
 ## Phase 2 boundary
 Default simulation is unchanged. Explicit Kubernetes lab opt-in enables only Scale GET/PUT for the disposable adf-lab/adf-quarantine-target with fixed UID, reviewer approval, mandatory OPA and restricted RBAC. This is not production authorization. Ambiguous effects require manual reconciliation. See docs/USAGE.md and docs/INFRASTRUCTURE.md.
+
+## ADF-001 — contrato de erro HTTP
+A negação de policy já persistida é apresentada como 403; conflitos e efeitos incertos como 409; falhas de dependência distinguíveis como 503. Nenhuma alteração de autorização, dados do journal ou capacidade live. O envelope não inclui payload de evidência, configuração, tokens nem detalhes de exceção. O identificador da requisição é gerado pelo servidor e não substitui a correlação do evento/auditoria. Erros de autenticação/papel não consultam casos e não geram um case fictício. O journal continua sendo fonte de verdade para transições avaliadas; rejeições de transporte/role/entrada não são novas transições. Consulte [contrato HTTP](docs/API-HTTP-CONTRACT.md).
