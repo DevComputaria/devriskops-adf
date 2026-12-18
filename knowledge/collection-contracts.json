@@ -1,0 +1,292 @@
+{
+  "version": "1.0.0",
+  "sources": {
+    "idp": {
+      "trust_domain": "identity",
+      "description": "IdP/OAuth/SSO authentication and identity audit",
+      "canonical_fields": [
+        "principal_ref",
+        "authentication_result",
+        "session_ref",
+        "auth_method",
+        "event_time",
+        "source_zone"
+      ],
+      "minimization": "No tokens, JWT payloads or credentials",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "app": {
+      "trust_domain": "application",
+      "description": "IIS/.NET API/OpenTelemetry summarized application events",
+      "canonical_fields": [
+        "service_ref",
+        "route_template",
+        "trace_ref",
+        "status_code",
+        "authorization_result",
+        "event_time"
+      ],
+      "minimization": "No request bodies or customer identifiers",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "edge": {
+      "trust_domain": "edge",
+      "description": "AWS WAF / ALB / Cloud Armor load balancer",
+      "canonical_fields": [
+        "policy_ref",
+        "rule_ref",
+        "observed_action",
+        "preview_flag",
+        "request_ref",
+        "source_ref",
+        "event_time"
+      ],
+      "minimization": "No complete headers or URL query strings",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "endpoint": {
+      "trust_domain": "endpoint",
+      "description": "Wazuh/EDR summarized alerts and agent health",
+      "canonical_fields": [
+        "agent_ref",
+        "rule_ref",
+        "process_category",
+        "artifact_digest",
+        "event_time"
+      ],
+      "minimization": "No process arguments or memory dumps",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "runtime": {
+      "trust_domain": "runtime",
+      "description": "Container or host runtime detection",
+      "canonical_fields": [
+        "workload_uid",
+        "event_category",
+        "process_category",
+        "artifact_digest",
+        "event_time"
+      ],
+      "minimization": "No shell commands or file contents",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "network": {
+      "trust_domain": "network",
+      "description": "VPC flow summaries, DNS or egress metadata",
+      "canonical_fields": [
+        "asset_ref",
+        "destination_class",
+        "bytes_bucket",
+        "direction",
+        "event_time"
+      ],
+      "minimization": "No packet captures or unredacted domains",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "cloud_audit": {
+      "trust_domain": "cloud-control",
+      "description": "AWS CloudTrail or GCP Cloud Audit Logs",
+      "canonical_fields": [
+        "principal_ref",
+        "operation",
+        "resource_ref",
+        "result",
+        "change_ref",
+        "event_time"
+      ],
+      "minimization": "No requestParameters or tokens",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "kube_audit": {
+      "trust_domain": "kube-control",
+      "description": "Kubernetes API audit events",
+      "canonical_fields": [
+        "principal_ref",
+        "verb",
+        "resource_uid",
+        "namespace_ref",
+        "audit_ref",
+        "result",
+        "event_time"
+      ],
+      "minimization": "Metadata-level; no Secret object contents",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "change": {
+      "trust_domain": "change-management",
+      "description": "Authorized change record and CI deployment ledger",
+      "canonical_fields": [
+        "change_ref",
+        "approval_state",
+        "approved_scope",
+        "window_start",
+        "window_end"
+      ],
+      "minimization": "No secrets or full change descriptions",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "tea": {
+      "trust_domain": "asset-context",
+      "description": "DevRiskOps TEA asset inventory and risk classification",
+      "canonical_fields": [
+        "asset_ref",
+        "owner_ref",
+        "criticality",
+        "dependency_class",
+        "environment",
+        "record_version"
+      ],
+      "minimization": "No business customer data",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "db": {
+      "trust_domain": "data-control",
+      "description": "SQL Server audit / MongoDB audit / DB access summary",
+      "canonical_fields": [
+        "db_ref",
+        "principal_ref",
+        "operation_class",
+        "object_class",
+        "result",
+        "event_time"
+      ],
+      "minimization": "No query text, account data or records",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "transaction": {
+      "trust_domain": "business-service",
+      "description": "Pix/financial reconciliation and idempotency summaries",
+      "canonical_fields": [
+        "transaction_ref",
+        "correlation_ref",
+        "state",
+        "amount_band",
+        "duplicate_flag",
+        "event_time"
+      ],
+      "minimization": "No full PIX payload, CPF or account numbers",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "supply": {
+      "trust_domain": "supply-chain",
+      "description": "CI/CD attestations, SBOM, Dependency-Track, Trivy",
+      "canonical_fields": [
+        "artifact_digest",
+        "component_ref",
+        "advisory_ref",
+        "signature_status",
+        "build_ref",
+        "event_time"
+      ],
+      "minimization": "No source code or pipeline secrets",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "secrets": {
+      "trust_domain": "secret-management",
+      "description": "Secrets Manager/Secret Manager/cert inventory metadata",
+      "canonical_fields": [
+        "secret_ref",
+        "rotation_state",
+        "access_result",
+        "fingerprint_ref",
+        "event_time"
+      ],
+      "minimization": "No secret values or private keys",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "cert": {
+      "trust_domain": "certificate-management",
+      "description": "TLS/mTLS certificate inventory and expiry metrics",
+      "canonical_fields": [
+        "certificate_ref",
+        "issuer_ref",
+        "expiry_time",
+        "validation_result",
+        "service_ref"
+      ],
+      "minimization": "No private keys or raw certificate material",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "llm": {
+      "trust_domain": "agent-gateway",
+      "description": "ADF/model gateway redacted trace and tool-request metadata",
+      "canonical_fields": [
+        "agent_ref",
+        "tool_id",
+        "output_classification",
+        "budget_status",
+        "trace_ref",
+        "event_time"
+      ],
+      "minimization": "No prompts, completions, tool arguments or retrieved content",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "policy": {
+      "trust_domain": "policy-enforcement",
+      "description": "OPA/ADF authorization journal and approval state",
+      "canonical_fields": [
+        "decision_ref",
+        "reason_code",
+        "proposal_ref",
+        "actor_ref",
+        "policy_version",
+        "event_time"
+      ],
+      "minimization": "No credentials or raw context",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "deception": {
+      "trust_domain": "deception-control",
+      "description": "Isolated synthetic identity/honeytoken sensor",
+      "canonical_fields": [
+        "decoy_ref",
+        "engagement_ref",
+        "token_class",
+        "event_time",
+        "sensor_ref"
+      ],
+      "minimization": "Identifier only; never collect synthetic secret value",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "incident": {
+      "trust_domain": "incident-management",
+      "description": "Incident record and analyst-approved evidence manifest",
+      "canonical_fields": [
+        "case_ref",
+        "classification",
+        "review_state",
+        "evidence_digest",
+        "decision_ref",
+        "event_time"
+      ],
+      "minimization": "No raw incident attachments",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "telemetry": {
+      "trust_domain": "monitoring",
+      "description": "Collector/sensor health and coverage metrics",
+      "canonical_fields": [
+        "source_ref",
+        "last_seen",
+        "expected_interval",
+        "drop_rate_bucket",
+        "event_time"
+      ],
+      "minimization": "No raw telemetry content",
+      "availability": "requires_adapter_or_operator_import"
+    },
+    "cti": {
+      "trust_domain": "threat-intelligence",
+      "description": "Reviewed public CTI and vulnerability references",
+      "canonical_fields": [
+        "reference_id",
+        "source_version",
+        "confidence",
+        "observed_at",
+        "expires_at"
+      ],
+      "minimization": "No unreviewed indicator or threat feed auto-block",
+      "availability": "requires_adapter_or_operator_import"
+    }
+  }
+}

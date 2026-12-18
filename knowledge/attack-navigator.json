@@ -1,0 +1,83 @@
+{
+  "name": "DevRiskOps ADF — ATT&CK investigation hypotheses",
+  "description": "Playbook associations only; NOT tested detection coverage, effectiveness or attribution. ATT&CK is maintained by MITRE.",
+  "domain": "enterprise-attack",
+  "versions": {
+    "navigator": "4.9.0",
+    "layer": "4.5"
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1078",
+      "comment": "ADF-PB-002",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "comment": "ADF-PB-003",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110",
+      "comment": "ADF-PB-001",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136",
+      "comment": "ADF-PB-004",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1190",
+      "comment": "ADF-PB-008",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1195",
+      "comment": "ADF-PB-020",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1486",
+      "comment": "ADF-PB-012",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1498",
+      "comment": "ADF-PB-011",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1526",
+      "comment": "ADF-PB-018",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1567",
+      "comment": "ADF-PB-014",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1610",
+      "comment": "ADF-PB-016",
+      "color": "#8BA3CC",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1611",
+      "comment": "ADF-PB-017",
+      "color": "#8BA3CC",
+      "enabled": true
+    }
+  ]
+}

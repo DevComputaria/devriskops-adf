@@ -81,3 +81,7 @@ By default local policy is enforced. To require OPA as a second gate, launch an 
 - [Demo](fixtures/demo.py)
 
 Docker Compose is a disposable lab with a tmpfs journal; use the host run with a local persistent journal for replay testing. It binds the published port to loopback. Do not deploy this as a production SOC. A license has not been selected; public visibility does not grant an open-source license.
+
+## Knowledge Pack 1.0.0 — Playbook & Policy as Code
+
+34 structured defensive investigation playbooks, MITRE ATT&CK/Engage references, collection contracts, independent evidence gates, offline OPA review and tests. This content layer does not enable new active responses. See [catalog index](playbooks/INDEX.md), [knowledge pack](docs/KNOWLEDGE-PACKS.md) and [evidence collection](docs/EVIDENCE-COLLECTION.md).
